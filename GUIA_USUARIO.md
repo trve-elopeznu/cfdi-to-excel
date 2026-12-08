@@ -13,9 +13,19 @@ Normalmente la deja instalada la persona de soporte. Si te toca a ti:
 1. Abre **Terminal**: Finder → Aplicaciones → Utilidades → Terminal.
 2. Copia y pega, uno por uno, los comandos de la sección *"Instalación en la Mac remota"* del archivo `README.md`
    (o los que te envíe soporte). Cuando pida la contraseña, escribe la de tu Mac: **no se ve al escribir, es normal**.
-3. Al final se abre el archivo **config.ini** en TextEdit.
+3. Al final la herramienta te hace **3 preguntas**:
+   1. **Carpeta de facturas:** arrastra la carpeta desde Finder a la ventana de Terminal y presiona **Enter**.
+   2. **Tu RFC.**
+   3. **Dónde guardar el Excel:** presiona **Enter** para aceptar la ubicación sugerida.
+   Después pregunta si quieres procesar las facturas en ese momento.
 
-### Editar `config.ini`
+Para cambiar más tarde la carpeta, el RFC o el Excel, abre Terminal y escribe:
+```
+cd ~/Documents/herramienta-facturas && make setup
+```
+Presiona **Enter** en cada pregunta para conservar el valor actual.
+
+### Editar `config.ini` a mano (opcional)
 1. En Finder abre la carpeta **Documentos → herramienta-facturas**.
 2. Clic derecho sobre **config.ini** → **Abrir con** → **TextEdit**.
 3. Si ves negritas o reglas de texto, ve a **Formato → Convertir a texto normal**.

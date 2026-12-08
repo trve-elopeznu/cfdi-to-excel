@@ -4,10 +4,16 @@ PYTHON ?=
 CONFIG ?= config.ini
 COMUN := source scripts/comun.sh
 
-.PHONY: ayuda instalar venv test ejecutar config version limpiar
+.PHONY: ayuda setup instalar venv test ejecutar config version limpiar
 
 ayuda: ## Muestra esta ayuda
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-10s %s\n", $$1, $$2}'
+
+setup: instalar ## Primera vez: instala, pide carpeta de facturas/RFC/Excel y crea config.ini (CARPETA=... RFC=... EXCEL=... opcionales)
+	@chmod +x ./*.command scripts/*.sh 2>/dev/null; [ -d .git ] && git config core.fileMode false; \
+	$(COMUN) && PYTHONPATH=src "$$VENV_PY" -m cfdi_excel.setup --config "$(CONFIG)" \
+	  $(if $(CARPETA),--carpeta "$(CARPETA)") $(if $(RFC),--rfc "$(RFC)") $(if $(EXCEL),--excel "$(EXCEL)") \
+	  $(if $(PROCESAR),--procesar "$(PROCESAR)")
 
 venv: ## Crea venv/ e instala solo dependencias de ejecución
 	@$(COMUN) && preparar_entorno requirements.txt

@@ -12,6 +12,7 @@ src/cfdi_excel/
 ├─ scanner.py       búsqueda recursiva de XML/PDF, ignora basura de macOS, empareja nombres NFC + casefold
 ├─ parser.py        CFDI → Factura (ElementTree, Decimal); contraparte según RFC propio
 ├─ excel_writer.py  LibroRegistro: hojas por bimestre, inserción ordenada, UUID oculto, Advertencias, respaldo
+├─ setup.py         asistente de `make setup` (escribe config.ini desde la plantilla)
 ├─ periodos.py      bimestres
 └─ main.py          orquestación, logging, resumen y códigos de salida
 ```
@@ -47,6 +48,8 @@ Limitaciones conocidas de `openpyxl` al reescribir el libro: las fórmulas no se
 ## Desarrollo
 
 ```bash
+make setup        # primera vez: venv + asistente (carpeta de facturas, RFC, Excel) → config.ini
+make setup CARPETA="~/Documents/Facturas" RFC=LONE871117J96 EXCEL="~/Documents/Facturas/Registro {anio}.xlsx" PROCESAR=no
 make instalar     # venv/ + requirements.txt + requirements-dev.txt
 make test         # pytest
 make ejecutar     # procesa con config.ini (sin abrir Excel)
@@ -94,12 +97,9 @@ brew install python
 git clone https://github.com/trve-elopeznu/cfdi-to-excel.git ~/Documents/herramienta-facturas
 cd ~/Documents/herramienta-facturas
 
-# 5) Configuración
-cp config.example.ini config.ini
-open -e config.ini
-
-# 6) Instalar entorno y probar
-./instalar.command
+# 5) Instalar entorno, pruebas y configuración guiada
+#    (pregunta la carpeta de facturas, el RFC y dónde guardar el Excel)
+./instalar.command          # o bien: make setup
 ```
 
 ### Repositorio privado

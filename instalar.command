@@ -63,15 +63,9 @@ else
   echo "⚠️  Algunas pruebas fallaron. La herramienta puede funcionar, pero avisa a soporte."
 fi
 
-# 5) config.ini
-if [ ! -f config.ini ]; then
-  cp config.example.ini config.ini
-  echo
-  echo "Se creó config.ini y se abrirá en TextEdit."
-  echo "Edita carpeta_facturas, archivo_excel y rfc_propio; guarda con Cmd+S."
-  open -e config.ini
-fi
-
+# 5) Configuración guiada: carpeta de facturas, RFC y Excel
+echo
+make setup
 echo
 echo "✅ Instalación terminada. Para usarla: doble clic en ejecutar.command"
 pausar

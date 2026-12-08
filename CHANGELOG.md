@@ -2,6 +2,11 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y [SemVer](https://semver.org/lang/es/).
 
+## [1.1.0] - 2026-12-08
+### Añadido
+- `make setup`: asistente que instala el entorno, pregunta la carpeta de facturas (se puede arrastrar desde Finder), el RFC y la ruta del Excel, crea `config.ini` conservando los comentarios y ofrece procesar las facturas.
+- `instalar.command` y `ejecutar.command` (si falta `config.ini`) usan el mismo asistente.
+
 ## [1.0.0] - 2026-12-08
 ### Añadido
 - Importes en formato contable con etiqueta "MXN".
