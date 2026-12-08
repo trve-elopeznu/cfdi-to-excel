@@ -2,6 +2,13 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y [SemVer](https://semver.org/lang/es/).
 
+## [1.2.0] - 2026-12-08
+### Cambiado
+- **Un Excel por mes** (`Registro de gastos 2026-11 NOV.xlsx`, hoja `NOV`) en lugar de uno por año con hojas bimestrales.
+- Nueva opción `carpeta_excel`: carpeta destino fija de los Excel (p. ej. `…/SAT Lalo/2026/Gastos_Facturados`), separada de `carpeta_facturas` (origen). `archivo_excel` se reemplaza por `nombre_excel`; los `config.ini` antiguos siguen funcionando (se usa la carpeta de `archivo_excel`).
+- Al terminar se abren **todos** los Excel creados o modificados a la vez.
+- `make setup` pregunta carpeta origen, carpeta destino y RFC (`CARPETA=`, `CARPETA_EXCEL=`, `RFC=`, `PROCESAR=`).
+
 ## [1.1.0] - 2026-12-08
 ### Añadido
 - `make setup`: asistente que instala el entorno, pregunta la carpeta de facturas (se puede arrastrar desde Finder), el RFC y la ruta del Excel, crea `config.ini` conservando los comentarios y ofrece procesar las facturas.

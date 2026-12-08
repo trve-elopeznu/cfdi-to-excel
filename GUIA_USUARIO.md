@@ -14,12 +14,14 @@ Normalmente la deja instalada la persona de soporte. Si te toca a ti:
 2. Copia y pega, uno por uno, los comandos de la sección *"Instalación en la Mac remota"* del archivo `README.md`
    (o los que te envíe soporte). Cuando pida la contraseña, escribe la de tu Mac: **no se ve al escribir, es normal**.
 3. Al final la herramienta te hace **3 preguntas**:
-   1. **Carpeta de facturas:** arrastra la carpeta desde Finder a la ventana de Terminal y presiona **Enter**.
-   2. **Tu RFC.**
-   3. **Dónde guardar el Excel:** presiona **Enter** para aceptar la ubicación sugerida.
+   1. **Carpeta de facturas (origen):** donde están los XML y PDF, por ejemplo `Facturas NOV - DIC`.
+      Arrastra la carpeta desde Finder a la ventana de Terminal y presiona **Enter**.
+   2. **Carpeta de los Excel (destino):** siempre la misma, por ejemplo
+      `Dropbox/DPS/SAT Lalo/2026/Gastos_Facturados`. También puedes arrastrarla.
+   3. **Tu RFC.**
    Después pregunta si quieres procesar las facturas en ese momento.
 
-Para cambiar más tarde la carpeta, el RFC o el Excel, abre Terminal y escribe:
+Cuando empieces un bimestre nuevo (otra carpeta de facturas) o un año nuevo, abre Terminal y escribe:
 ```
 cd ~/Documents/herramienta-facturas && make setup
 ```
@@ -31,15 +33,15 @@ Presiona **Enter** en cada pregunta para conservar el valor actual.
 3. Si ves negritas o reglas de texto, ve a **Formato → Convertir a texto normal**.
 4. Cambia solo lo que está después del signo `=`:
    - `carpeta_facturas =` la carpeta donde guardas los XML y PDF.
-     **Truco:** arrastra la carpeta desde Finder a la ventana de Terminal y copia la ruta que aparece.
-   - `archivo_excel =` dónde quieres el Excel. Deja `{anio}` para tener un archivo por año.
+   - `carpeta_excel =` la carpeta donde se guardan los Excel.
+     Escribe las rutas con espacios normales, sin `\` ni comillas.
    - `rfc_propio =` tu RFC.
 5. Guarda con **Cmd + S** y cierra.
 
 Ejemplo:
 ```
 carpeta_facturas = /Users/eduardo/Documents/Facturas
-archivo_excel = /Users/eduardo/Documents/Facturas/Registro de gastos {anio}.xlsx
+carpeta_excel = /Users/eduardo/Library/CloudStorage/Dropbox/DPS/SAT Lalo/2026/Gastos_Facturados
 rfc_propio = LONE871117J96
 ```
 
@@ -48,7 +50,7 @@ rfc_propio = LONE871117J96
 ## 3. Uso diario
 
 1. Guarda el **XML** y el **PDF** de cada factura en tu carpeta de facturas.
-   Puedes usar una subcarpeta por bimestre, por ejemplo `NOV-DIC`.
+   Por ejemplo, una carpeta por bimestre: `Facturas NOV - DIC`.
    Dale el mismo nombre a los dos archivos. También se acepta `Nombre XML.xml` junto a `Nombre.pdf`.
 2. Asegúrate de que el **Excel esté cerrado**.
 3. En Finder, haz **doble clic en `ejecutar.command`**.
@@ -58,7 +60,9 @@ rfc_propio = LONE871117J96
    ```
 5. Presiona **Enter** para cerrar. El Excel se abre solo (si está activado en config.ini).
 
-En el Excel hay una hoja por bimestre (**ENE-FEB, …, NOV-DIC**) y una hoja **Advertencias**
+Se crea **un Excel por mes** en la carpeta de los Excel, por ejemplo `Registro de gastos 2026-11 NOV.xlsx`
+y `Registro de gastos 2026-12 DIC.xlsx`. Si procesaste facturas de dos meses, **se abren los dos Excel a la vez**:
+revísalos y guárdalos (Cmd + S). Cada Excel tiene la hoja del mes y una hoja **Advertencias**
 con lo que conviene revisar. Puedes agregar notas o columnas a la derecha: la herramienta no las borra.
 
 > **Atajo (opcional):** para tenerlo a mano, arrastra `ejecutar.command` al **Dock** (lado derecho, junto a la papelera),

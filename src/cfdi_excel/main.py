@@ -233,6 +233,14 @@ def imprimir_resumen(r: Resumen, archivo_log: Path) -> None:
     log.info("  Detalle completo en: %s\n%s", archivo_log, linea)
 
 
+def abrir_excels(libros: List[Path]) -> None:
+    """Abre a la vez todos los Excel creados o modificados para revisarlos."""
+    if sys.platform != "darwin":
+        return
+    log.info("\nAbriendo %d Excel para revisión: %s", len(libros), ", ".join(p.name for p in libros))
+    subprocess.run(["open", *[str(p) for p in sorted(libros)]], check=False)
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     _configurar_salida_utf8()
     ap = argparse.ArgumentParser(prog="cfdi_excel", description="Registra facturas CFDI (XML) en Excel.")
@@ -265,6 +273,6 @@ def main(argv: Optional[List[str]] = None) -> int:
         return 1
 
     imprimir_resumen(resumen, archivo_log)
-    if cfg.abrir_excel and not args.no_abrir and resumen.libros and sys.platform == "darwin":
-        subprocess.run(["open", str(resumen.libros[-1])], check=False)
+    if cfg.abrir_excel and not args.no_abrir and resumen.libros:
+        abrir_excels(resumen.libros)
     return 0

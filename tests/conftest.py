@@ -35,7 +35,8 @@ def entorno(tmp_path: Path):
     config.write_text(textwrap.dedent(f"""\
         [general]
         carpeta_facturas = {tmp_path / 'Mis Facturas'}
-        archivo_excel = registros/Registro de gastos {{anio}}.xlsx
+        carpeta_excel = {tmp_path / 'Dropbox' / 'SAT Lalo' / 'Gastos_Facturados'}
+        nombre_excel = Registro de gastos {{anio}}-{{mes}} {{mes_nombre}}.xlsx
         rfc_propio = {RFC_PROPIO}
         hoja = auto
 
@@ -48,5 +49,7 @@ def entorno(tmp_path: Path):
         carpeta_backups = backups
         carpeta_logs = logs
         """), encoding="utf-8")
+    destino = tmp_path / "Dropbox" / "SAT Lalo" / "Gastos_Facturados"
     return {"raiz": tmp_path, "carpeta": carpeta, "config": config,
-            "excel": tmp_path / "registros" / "Registro de gastos 2026.xlsx"}
+            "excel": destino / "Registro de gastos 2026-11 NOV.xlsx",
+            "excel_dic": destino / "Registro de gastos 2026-12 DIC.xlsx"}

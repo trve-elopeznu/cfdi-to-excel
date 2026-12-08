@@ -13,10 +13,8 @@ from pathlib import Path
 from typing import Callable, Dict, List, Optional
 
 from . import RAIZ_PROYECTO
-from .config import RFC_RE, ConfigError, cargar_config
+from .config import NOMBRE_EXCEL_DEFECTO, RFC_RE, ConfigError, cargar_config
 from .scanner import CarpetaError, escanear
-
-NOMBRE_EXCEL = "Registro de gastos {anio}.xlsx"
 
 Entrada = Callable[[str], str]
 
@@ -74,36 +72,42 @@ def escribir_config(plantilla: Path, destino: Path, valores: Dict[str, str]) -> 
     destino.write_text(texto, encoding="utf-8")
 
 
-def pedir_carpeta(entrada: Entrada, defecto: str) -> Path:
-    print("\n1) Carpeta de facturas")
+def _sin_ejemplo(texto: str) -> str:
+    return "" if "/Users/nombre/" in texto else texto
+
+
+def pedir_carpeta(entrada: Entrada, titulo: str, defecto: str, contar_xml: bool) -> Path:
+    print(f"\n{titulo}")
     print("   Escribe la ruta o ARRASTRA la carpeta desde Finder a esta ventana y presiona Enter.")
     while True:
         texto = limpiar_ruta(_preguntar(entrada, "   Carpeta", defecto))
         if not texto:
             print("   ⚠ Debes indicar una carpeta.")
             continue
-        carpeta = Path(texto).expanduser()
-        carpeta = carpeta.resolve()
+        carpeta = Path(texto).expanduser().resolve()
         if carpeta.is_dir():
-            try:
-                resultado = escanear(carpeta)
-            except CarpetaError as e:
-                print(f"   ⚠ {e}")
-                continue
-            sin_pdf = sum(1 for p in resultado.pares if p.pdf is None)
-            print(f"   ✅ {len(resultado.pares)} XML encontrados ({sin_pdf} sin PDF).")
+            if contar_xml:
+                try:
+                    resultado = escanear(carpeta)
+                except CarpetaError as e:
+                    print(f"   ⚠ {e}")
+                    continue
+                sin_pdf = sum(1 for p in resultado.pares if p.pdf is None)
+                print(f"   ✅ {len(resultado.pares)} XML encontrados ({sin_pdf} sin PDF).")
+            else:
+                print("   ✅ Carpeta encontrada.")
             return carpeta
         if carpeta.exists():
             print(f"   ⚠ No es una carpeta: {carpeta}")
             continue
         if _si_no(entrada, f"   La carpeta no existe:\n   {carpeta}\n   ¿Crearla?", False):
             carpeta.mkdir(parents=True)
-            print("   ✅ Carpeta creada (todavía vacía).")
+            print("   ✅ Carpeta creada.")
             return carpeta
 
 
 def pedir_rfc(entrada: Entrada, defecto: str) -> str:
-    print("\n2) Tu RFC (12 o 13 caracteres). Sirve para identificar a la contraparte de cada factura.")
+    print("\n3) Tu RFC (12 o 13 caracteres). Sirve para identificar a la contraparte de cada factura.")
     defecto = defecto if RFC_RE.match(defecto.upper()) else ""
     while True:
         rfc = _preguntar(entrada, "   RFC", defecto).upper().replace(" ", "")
@@ -112,30 +116,35 @@ def pedir_rfc(entrada: Entrada, defecto: str) -> str:
         print("   ⚠ RFC no válido. Ejemplo: LONE871117J96")
 
 
-def pedir_excel(entrada: Entrada, carpeta: Path, actual: str) -> str:
-    print("\n3) ¿Dónde guardar el Excel? {anio} se reemplaza por el año (un archivo por año).")
-    defecto = actual if actual and "/Users/nombre/" not in actual else str(carpeta / NOMBRE_EXCEL)
-    while True:
-        texto = limpiar_ruta(_preguntar(entrada, "   Excel", defecto))
-        if Path(texto).expanduser().is_dir():
-            texto = str(Path(texto).expanduser() / NOMBRE_EXCEL)
-        if not texto.lower().endswith(".xlsx"):
-            texto += ".xlsx"
-        return texto
+def _carpeta_argumento(valor: str, crear: bool) -> Optional[Path]:
+    carpeta = Path(limpiar_ruta(valor)).expanduser().resolve()
+    if not carpeta.is_dir() and crear and not carpeta.exists():
+        carpeta.mkdir(parents=True)
+    if not carpeta.is_dir():
+        print(f"❌ La carpeta no existe: {carpeta}")
+        return None
+    return carpeta
 
 
 def main(argv: Optional[List[str]] = None, entrada: Entrada = input) -> int:
     ap = argparse.ArgumentParser(prog="make setup", description="Configura la herramienta de facturas.")
     ap.add_argument("--config", default=str(RAIZ_PROYECTO / "config.ini"))
-    ap.add_argument("--carpeta", help="Carpeta de facturas (evita la pregunta)")
+    ap.add_argument("--carpeta", help="Carpeta ORIGEN con las facturas (evita la pregunta)")
+    ap.add_argument("--carpeta-excel", help="Carpeta DESTINO de los Excel (evita la pregunta; se crea si no existe)")
     ap.add_argument("--rfc", help="RFC propio (evita la pregunta)")
-    ap.add_argument("--excel", help="Ruta del Excel (evita la pregunta)")
+    ap.add_argument("--nombre-excel", help=f"Nombre de los Excel mensuales (por defecto: {NOMBRE_EXCEL_DEFECTO})")
     ap.add_argument("--procesar", choices=("si", "no", "preguntar"), default="preguntar")
     args = ap.parse_args(argv)
 
     destino = Path(args.config).expanduser()
     plantilla = RAIZ_PROYECTO / "config.example.ini"
     actuales = leer_valores(destino) or leer_valores(plantilla)
+    actual_cfg = None
+    if destino.exists():
+        try:
+            actual_cfg = cargar_config(destino)
+        except ConfigError:
+            pass
 
     print("==================================================")
     print("  Configuración de la herramienta de facturas")
@@ -143,16 +152,22 @@ def main(argv: Optional[List[str]] = None, entrada: Entrada = input) -> int:
     if destino.exists():
         print(f"Ya existe {destino.name}: presiona Enter para conservar cada valor actual.")
 
-    carpeta_txt = args.carpeta or actuales.get("carpeta_facturas", "")
-    if "/Users/nombre/" in carpeta_txt:
-        carpeta_txt = ""
     if args.carpeta:
-        carpeta = Path(limpiar_ruta(args.carpeta)).expanduser().resolve()
-        if not carpeta.is_dir():
-            print(f"❌ La carpeta no existe: {carpeta}")
+        carpeta = _carpeta_argumento(args.carpeta, crear=False)
+        if carpeta is None:
             return 2
     else:
-        carpeta = pedir_carpeta(entrada, carpeta_txt)
+        carpeta = pedir_carpeta(entrada, "1) ORIGEN: carpeta donde están las facturas (XML y PDF)",
+                                _sin_ejemplo(actuales.get("carpeta_facturas", "")), contar_xml=True)
+
+    if args.carpeta_excel:
+        carpeta_excel = _carpeta_argumento(args.carpeta_excel, crear=True)
+        if carpeta_excel is None:
+            return 2
+    else:
+        defecto = str(actual_cfg.carpeta_excel) if actual_cfg else _sin_ejemplo(actuales.get("carpeta_excel", ""))
+        carpeta_excel = pedir_carpeta(entrada, "2) DESTINO: carpeta donde se guardan los Excel (uno por mes)",
+                                      defecto or str(carpeta), contar_xml=False)
 
     rfc = (args.rfc or "").upper().strip()
     if args.rfc and not RFC_RE.match(rfc):
@@ -161,12 +176,14 @@ def main(argv: Optional[List[str]] = None, entrada: Entrada = input) -> int:
     if not rfc:
         rfc = pedir_rfc(entrada, actuales.get("rfc_propio", ""))
 
-    excel = limpiar_ruta(args.excel) if args.excel else pedir_excel(entrada, carpeta, actuales.get("archivo_excel", ""))
+    nombre_excel = args.nombre_excel or actuales.get("nombre_excel") or NOMBRE_EXCEL_DEFECTO
 
     valores = {k: v for k, v in actuales.items() if v}
-    valores.update(carpeta_facturas=str(carpeta), archivo_excel=excel, rfc_propio=rfc)
-    plantilla_valida = {k: v for k, v in valores.items() if re.search(rf"^\s*{k}\s*=", plantilla.read_text(encoding="utf-8"), re.M)}
-    escribir_config(plantilla, destino, plantilla_valida)
+    valores.update(carpeta_facturas=str(carpeta), carpeta_excel=str(carpeta_excel),
+                   nombre_excel=nombre_excel, rfc_propio=rfc)
+    texto_plantilla = plantilla.read_text(encoding="utf-8")
+    valores = {k: v for k, v in valores.items() if re.search(rf"^\s*{k}\s*=", texto_plantilla, re.M)}
+    escribir_config(plantilla, destino, valores)
 
     try:
         cargar_config(destino)
@@ -175,7 +192,10 @@ def main(argv: Optional[List[str]] = None, entrada: Entrada = input) -> int:
         return 2
 
     print(f"\n✅ Configuración guardada en {destino}")
-    print(f"   Facturas: {carpeta}\n   Excel:    {excel}\n   RFC:      {rfc}")
+    print(f"   Facturas (origen): {carpeta}")
+    print(f"   Excel (destino):   {carpeta_excel}")
+    print(f"   Un Excel por mes:  {nombre_excel}")
+    print(f"   RFC:               {rfc}")
 
     procesar = args.procesar == "si" or (
         args.procesar == "preguntar" and _si_no(entrada, "\n¿Procesar las facturas ahora?", True)

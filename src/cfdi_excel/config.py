@@ -8,10 +8,11 @@ from datetime import date
 from pathlib import Path
 from typing import Optional
 
-from .periodos import nombre_bimestre
+from .periodos import marcadores, nombre_mes
 
 RFC_RE = re.compile(r"^[A-ZÑ&]{3,4}\d{6}[A-Z0-9]{3}$")
 CARACTERES_PROHIBIDOS_HOJA = set('[]:*?/\\')
+NOMBRE_EXCEL_DEFECTO = "Registro de gastos {anio}-{mes} {mes_nombre}.xlsx"
 COMILLAS = "\"'“”‘’«»"
 
 
@@ -23,7 +24,8 @@ class ConfigError(Exception):
 class Config:
     ruta_config: Path
     carpeta_facturas: Path
-    archivo_excel: str
+    carpeta_excel: Path
+    nombre_excel: str
     rfc_propio: str
     hoja: Optional[str]
     etiqueta_moneda: str
@@ -33,11 +35,11 @@ class Config:
     abrir_excel: bool
 
     def ruta_excel(self, fecha: date) -> Path:
-        nombre = self.archivo_excel.format(anio=fecha.year, bimestre=nombre_bimestre(fecha))
-        return _ruta(nombre, self.ruta_config.parent)
+        """Un Excel por mes, siempre dentro de la carpeta destino (carpeta_excel)."""
+        return self.carpeta_excel / self.nombre_excel.format(**marcadores(fecha))
 
     def nombre_hoja(self, fecha: date) -> str:
-        return self.hoja or nombre_bimestre(fecha)
+        return self.hoja or nombre_mes(fecha)
 
 
 def _limpiar(valor: str) -> str:
@@ -91,16 +93,32 @@ def cargar_config(ruta: Path) -> Config:
             "Escribe tu RFC con 12 o 13 caracteres, por ejemplo: LONE800101AB1"
         )
 
-    archivo_excel = obtener("general", "archivo_excel")
-    if not archivo_excel.lower().endswith(".xlsx"):
-        raise ConfigError("'archivo_excel' en config.ini debe terminar en .xlsx")
+    # 'archivo_excel' se acepta por compatibilidad con config.ini de la v1.x (solo se usa el nombre).
+    carpeta_facturas = _ruta(obtener("general", "carpeta_facturas"), base)
+    archivo_antiguo = _limpiar(cp.get("general", "archivo_excel", fallback="") or "")
+    carpeta_excel_txt = _limpiar(cp.get("general", "carpeta_excel", fallback="") or "")
+    if carpeta_excel_txt:
+        carpeta_excel = _ruta(carpeta_excel_txt, base)
+    elif archivo_antiguo and "/" in archivo_antiguo:
+        carpeta_excel = _ruta(archivo_antiguo, base).parent
+    else:
+        carpeta_excel = carpeta_facturas
+    if carpeta_excel.exists() and not carpeta_excel.is_dir():
+        raise ConfigError(f"'carpeta_excel' no es una carpeta: {carpeta_excel}")
+
+    nombre_excel = _limpiar(cp.get("general", "nombre_excel", fallback="") or "") or NOMBRE_EXCEL_DEFECTO
+    nombre_excel = nombre_excel.replace("\\", "/").rsplit("/", 1)[-1]
+    if not nombre_excel.lower().endswith(".xlsx"):
+        nombre_excel += ".xlsx"
     try:
-        archivo_excel.format(anio=2000, bimestre="ENE-FEB")
+        nombre_excel.format(**marcadores(date(2000, 1, 1)))
     except (KeyError, IndexError, ValueError) as e:
         raise ConfigError(
-            "'archivo_excel' solo acepta los marcadores {anio} y {bimestre}. "
+            "'nombre_excel' solo acepta los marcadores {anio} {mes} {mes_nombre} {mes_completo} {bimestre}. "
             f"Revisa las llaves {{ }} en config.ini ({e})."
         ) from e
+    if "{mes" not in nombre_excel:
+        raise ConfigError("'nombre_excel' debe incluir {mes}, {mes_nombre} o {mes_completo} (se crea un Excel por mes).")
 
     hoja = obtener("general", "hoja", "auto")
     if hoja.lower() == "auto":
@@ -112,8 +130,9 @@ def cargar_config(ruta: Path) -> Config:
 
     return Config(
         ruta_config=ruta,
-        carpeta_facturas=_ruta(obtener("general", "carpeta_facturas"), base),
-        archivo_excel=archivo_excel,
+        carpeta_facturas=carpeta_facturas,
+        carpeta_excel=carpeta_excel,
+        nombre_excel=nombre_excel,
         rfc_propio=rfc,
         hoja=hoja_final,
         etiqueta_moneda=_limpiar(cp.get("formato", "etiqueta_moneda", fallback="MXN")),

@@ -26,25 +26,30 @@ def filas(ws):
     return [r for r in ws.iter_rows(min_row=2, max_col=8, values_only=True) if r[0] is not None]
 
 
-def test_proceso_completo_y_orden(entorno):
+def test_proceso_completo_un_excel_por_mes(entorno):
     poblar(entorno["carpeta"])
     r = ejecutar(cargar_config(entorno["config"]))
     assert (r.nuevas, r.omitidas, r.errores) == (5, 1, 2)
+    assert sorted(r.libros) == [entorno["excel"], entorno["excel_dic"]]
+    assert entorno["excel"].parent.name == "Gastos_Facturados"  # carpeta destino, no la de facturas
+    assert not list(entorno["carpeta"].parent.rglob("*.xlsx"))
+
+    dic = load_workbook(entorno["excel_dic"])
+    assert dic.sheetnames == ["DIC", "Advertencias", "_control"]
+    emitida = filas(dic["DIC"])[0]
+    assert emitida[1] == "COMERCIALIZADORA ÁGUILA Y PEÑA SA DE CV"
+    assert (emitida[4], emitida[5], emitida[6]) == (5000, 800, Decimal("4766.67").__float__())
 
     wb = load_workbook(entorno["excel"])
-    assert wb.sheetnames == ["NOV-DIC", "Advertencias", "_control"]
+    assert wb.sheetnames == ["NOV", "Advertencias", "_control"]
     assert wb["_control"].sheet_state == "hidden"
-    ws = wb["NOV-DIC"]
+    ws = wb["NOV"]
     datos = filas(ws)
     fechas = [d[0] for d in datos]
     assert fechas == sorted(fechas)
-    assert [d[3] for d in datos] == ["cfdi40_sin_iva", "cfdi40_ingreso", "cfdi40_egreso",
-                                     "cfdi40_usd", "cfdi33_emitida_retenciones"]
+    assert [d[3] for d in datos] == ["cfdi40_sin_iva", "cfdi40_ingreso", "cfdi40_egreso", "cfdi40_usd"]
     egreso = datos[2]
     assert (egreso[4], egreso[5], egreso[6]) == (-200, -32, -232)
-    emitida = datos[4]
-    assert emitida[1] == "COMERCIALIZADORA ÁGUILA Y PEÑA SA DE CV"
-    assert (emitida[4], emitida[5], emitida[6]) == (5000, 800, Decimal("4766.67").__float__())
     assert ws.column_dimensions["H"].hidden
 
     tipos = {row[1] for row in wb["Advertencias"].iter_rows(min_row=2, values_only=True)}
@@ -60,29 +65,29 @@ def test_doble_ejecucion_no_duplica(entorno):
     assert r2.nuevas == 0 and r2.ya_registradas == 5
     assert r2.respaldos == []  # nada cambió: no se reescribe ni respalda
     wb = load_workbook(entorno["excel"])
-    assert len(filas(wb["NOV-DIC"])) == 5
+    assert len(filas(wb["NOV"])) == 4
     assert wb["Advertencias"].max_row == adv_antes
 
 
 def test_incremental_respeta_trabajo_manual_y_respalda(entorno):
     copiar("cfdi40_ingreso.xml", entorno["carpeta"])
-    copiar("cfdi33_emitida_retenciones.xml", entorno["carpeta"])
+    copiar("cfdi40_usd.xml", entorno["carpeta"])
     cfg = cargar_config(entorno["config"])
     ejecutar(cfg)
 
     wb = load_workbook(entorno["excel"])
-    ws = wb["NOV-DIC"]
+    ws = wb["NOV"]
     ws["I2"] = "nota manual"            # fila de cfdi40_ingreso (15-nov)
-    ws["B3"] = "NOMBRE CORREGIDO A MANO"  # fila de la emitida (02-dic)
+    ws["B3"] = "NOMBRE CORREGIDO A MANO"  # fila de la factura en USD (25-nov)
     wb.save(entorno["excel"])
 
     copiar("cfdi40_sin_iva.xml", entorno["carpeta"])  # 05-nov: va antes de todo
     r = ejecutar(cfg)
     assert r.nuevas == 1 and len(r.respaldos) == 1
     assert r.respaldos[0].parent.name == "backups"
-    assert r.respaldos[0].name.startswith("Registro de gastos 2026_backup_")
+    assert r.respaldos[0].name.startswith("Registro de gastos 2026-11 NOV_backup_")
 
-    ws = load_workbook(entorno["excel"])["NOV-DIC"]
+    ws = load_workbook(entorno["excel"])["NOV"]
     assert ws["D2"].value == "cfdi40_sin_iva"
     assert ws["D3"].value == "cfdi40_ingreso" and ws["I3"].value == "nota manual"
     assert ws["B4"].value == "NOMBRE CORREGIDO A MANO"
@@ -94,8 +99,8 @@ def test_formato_identico_al_ejemplo(entorno):
     copiar("cfdi40_ingreso.xml", entorno["carpeta"])
     ejecutar(cargar_config(entorno["config"]))
     ej = load_workbook(EXCEL_EJEMPLO).active
-    ws = load_workbook(entorno["excel"])["NOV-DIC"]
-    assert ws.title == ej.title
+    ws = load_workbook(entorno["excel"])["NOV"]
+    assert ws.title == "NOV"  # el ejemplo era bimestral (NOV-DIC); ahora es una hoja por mes
     for col in "ABCDEFG":
         assert ws[f"{col}1"].value == ej[f"{col}1"].value
         assert ws.column_dimensions[col].width == pytest.approx(ej.column_dimensions[col].width)
@@ -117,7 +122,7 @@ def test_nombres_nfd_y_nfc(entorno):
     r = ejecutar(cargar_config(entorno["config"]))
     assert r.nuevas == 1
     wb = load_workbook(entorno["excel"])
-    assert wb["NOV-DIC"]["D2"].value == unicodedata.normalize("NFC", "Factura Ñandú Peña")
+    assert wb["NOV"]["D2"].value == unicodedata.normalize("NFC", "Factura Ñandú Peña")
     assert "Advertencias" not in wb.sheetnames  # el PDF sí se encontró
 
 
@@ -139,7 +144,7 @@ def test_uuid_en_columna_oculta_y_control(entorno):
     copiar("cfdi40_ingreso.xml", entorno["carpeta"])
     ejecutar(cargar_config(entorno["config"]))
     wb = load_workbook(entorno["excel"])
-    assert wb["NOV-DIC"].cell(2, COL_UUID).value == "11111111-1111-4111-8111-111111111111"
+    assert wb["NOV"].cell(2, COL_UUID).value == "11111111-1111-4111-8111-111111111111"
     assert wb["_control"]["A2"].value == "11111111-1111-4111-8111-111111111111"
 
 
@@ -148,3 +153,19 @@ def test_config_rfc_invalido(entorno, capsys):
     entorno["config"].write_text(texto, encoding="utf-8")
     assert main(["--config", str(entorno["config"])]) == 2
     assert "RFC" in capsys.readouterr().out
+
+
+def test_abre_todos_los_excel_modificados(entorno, monkeypatch):
+    import cfdi_excel.main as m
+    copiar("cfdi40_ingreso.xml", entorno["carpeta"])
+    copiar("cfdi33_emitida_retenciones.xml", entorno["carpeta"])
+    texto = entorno["config"].read_text(encoding="utf-8").replace("abrir_excel_al_terminar = no", "abrir_excel_al_terminar = si")
+    entorno["config"].write_text(texto, encoding="utf-8")
+    llamadas = []
+    monkeypatch.setattr(m.sys, "platform", "darwin")
+    monkeypatch.setattr(m.subprocess, "run", lambda cmd, check=False: llamadas.append(cmd))
+    assert m.main(["--config", str(entorno["config"])]) == 0
+    assert llamadas == [["open", str(entorno["excel"]), str(entorno["excel_dic"])]]
+    llamadas.clear()
+    assert m.main(["--config", str(entorno["config"])]) == 0  # sin cambios: no abre nada
+    assert llamadas == []

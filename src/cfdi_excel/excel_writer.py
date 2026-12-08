@@ -17,7 +17,7 @@ from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils.exceptions import InvalidFileException
 from openpyxl.worksheet.worksheet import Worksheet
 
-from .periodos import BIMESTRES
+from .periodos import ORDEN_HOJAS
 
 ENCABEZADOS = ("Fecha", "Razon Social", "RFC", "Concepto", "Subtotal", "IVA", "TOTAL")
 ANCHOS = {
@@ -191,11 +191,11 @@ class LibroRegistro:
 
     # ---------- hojas ----------
     def _posicion_nueva_hoja(self, nombre: str) -> int:
-        indice = BIMESTRES.index(nombre) if nombre in BIMESTRES else len(BIMESTRES)
+        indice = ORDEN_HOJAS.index(nombre) if nombre in ORDEN_HOJAS else len(ORDEN_HOJAS)
         for i, existente in enumerate(self.wb.sheetnames):
             if existente in HOJAS_ESPECIALES:
                 return i
-            if existente in BIMESTRES and BIMESTRES.index(existente) > indice:
+            if existente in ORDEN_HOJAS and ORDEN_HOJAS.index(existente) > indice:
                 return i
         return len(self.wb.sheetnames)
 

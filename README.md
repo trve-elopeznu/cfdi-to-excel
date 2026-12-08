@@ -8,12 +8,12 @@ La guía para la persona usuaria está en [GUIA_USUARIO.md](GUIA_USUARIO.md).
 
 ```
 src/cfdi_excel/
-├─ config.py        lee y valida config.ini (rutas con ~, espacios, acentos; RFC; marcadores {anio}/{bimestre})
+├─ config.py        lee y valida config.ini (rutas con ~, espacios, acentos; RFC; carpeta origen/destino; nombre mensual con {anio} {mes} {mes_nombre})
 ├─ scanner.py       búsqueda recursiva de XML/PDF, ignora basura de macOS, empareja nombres NFC + casefold
 ├─ parser.py        CFDI → Factura (ElementTree, Decimal); contraparte según RFC propio
-├─ excel_writer.py  LibroRegistro: hojas por bimestre, inserción ordenada, UUID oculto, Advertencias, respaldo
+├─ excel_writer.py  LibroRegistro: un libro por mes, inserción ordenada, UUID oculto, Advertencias, respaldo
 ├─ setup.py         asistente de `make setup` (escribe config.ini desde la plantilla)
-├─ periodos.py      bimestres
+├─ periodos.py      meses/bimestres y marcadores de nombre
 └─ main.py          orquestación, logging, resumen y códigos de salida
 ```
 
@@ -26,7 +26,10 @@ verificar que **ningún** Excel esté abierto → insertar filas nuevas → adve
 |---|---|
 | Columnas | `Fecha, Razon Social, RFC, Concepto, Subtotal, IVA, TOTAL` (como el ejemplo). Columna **H = UUID oculta**. |
 | Formatos | Fecha `d-mmm-yy`, importes contables con etiqueta `"MXN"` (mismo formato contable del ejemplo, que usaba "PLN"). Ambos configurables en `[formato]`. |
-| Hoja | `hoja = auto` → bimestre por fecha de emisión (`NOV-DIC`). |
+| Carpetas | `carpeta_facturas` = **origen** (XML/PDF, recursivo). `carpeta_excel` = **destino** fijo de los Excel (p. ej. `…/SAT Lalo/2026/Gastos_Facturados`). |
+| Excel | **Uno por mes** según la fecha de emisión: `Registro de gastos 2026-11 NOV.xlsx` (`nombre_excel`). Si en una corrida hay facturas de 2 meses se crean/actualizan 2 libros. |
+| Apertura | Al terminar se abren **a la vez** todos los Excel creados o modificados (`abrir_excel_al_terminar`). Si no hubo cambios no se abre ninguno. |
+| Hoja | `hoja = auto` → abreviatura del mes (`NOV`). |
 | Concepto | Nombre del XML sin extensión y sin el sufijo ` XML` (`Diurex Emplaye NOV XML.xml` → `Diurex Emplaye NOV`). |
 | Contraparte | RFC propio = Emisor → Receptor; = Receptor → Emisor; ninguno → Emisor + advertencia. |
 | IVA | Suma de `Impuestos/Traslados/Traslado[@Impuesto="002"]/@Importe` **a nivel comprobante**. Exento/sin impuestos = 0. IEPS y retenciones no cuentan. |
@@ -48,8 +51,8 @@ Limitaciones conocidas de `openpyxl` al reescribir el libro: las fórmulas no se
 ## Desarrollo
 
 ```bash
-make setup        # primera vez: venv + asistente (carpeta de facturas, RFC, Excel) → config.ini
-make setup CARPETA="~/Documents/Facturas" RFC=LONE871117J96 EXCEL="~/Documents/Facturas/Registro {anio}.xlsx" PROCESAR=no
+make setup        # venv + asistente (carpeta de facturas, carpeta de Excel, RFC) → config.ini
+make setup CARPETA="~/Dropbox/SAT Lalo/2026/Facturas NOV - DIC" CARPETA_EXCEL="~/Dropbox/SAT Lalo/2026/Gastos_Facturados" RFC=LONE871117J96 PROCESAR=no
 make instalar     # venv/ + requirements.txt + requirements-dev.txt
 make test         # pytest
 make ejecutar     # procesa con config.ini (sin abrir Excel)
