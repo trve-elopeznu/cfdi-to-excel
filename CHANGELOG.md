@@ -2,6 +2,15 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y [SemVer](https://semver.org/lang/es/).
 
+## [1.4.0] - 2026-12-08
+### Añadido
+- Carpeta `AGENTS/` (y `AGENTS.md`) con el flujo y las reglas para hacer cambios mediante agentes de IA.
+- Pruebas automáticas en GitHub (macOS y Python 3.9) y verificación de versión en cada PR; plantilla de PR.
+- `make nueva-version V=X.Y.Z` y `make verificar`.
+- README: flujo completo de rama → PR → merge → `actualizar.command`.
+
+Para la persona usuaria no cambia nada en el uso diario.
+
 ## [1.3.0] - 2026-12-08
 ### Cambiado
 - `ejecutar.command` **pregunta en cada ejecución la carpeta de facturas** a procesar (arrastrar desde Finder; Enter = la última usada, que se recuerda en `config.ini`). Las carpetas pueden ser mensuales, bimestrales o como prefiera el usuario.
