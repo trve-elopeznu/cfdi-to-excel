@@ -91,7 +91,7 @@ fi
 brew install python
 
 # 4) Descargar la herramienta
-git clone https://github.com/USUARIO/cfdi-to-excel.git ~/Documents/herramienta-facturas
+git clone https://github.com/trve-elopeznu/cfdi-to-excel.git ~/Documents/herramienta-facturas
 cd ~/Documents/herramienta-facturas
 
 # 5) Configuración
@@ -117,7 +117,7 @@ ssh-keygen -t ed25519 -C "mac-facturas" -f ~/.ssh/id_ed25519 -N ""
 pbcopy < ~/.ssh/id_ed25519.pub     # copia la llave pública
 ```
 En GitHub → repositorio → *Settings* → *Deploy keys* → *Add deploy key* (solo lectura), pega y guarda.
-Clona con `git clone git@github.com:USUARIO/cfdi-to-excel.git ~/Documents/herramienta-facturas`.
+Clona con `git clone git@github.com:trve-elopeznu/cfdi-to-excel.git ~/Documents/herramienta-facturas`.
 
 ### Permiso de ejecución
 Los `.command` están versionados con `+x`. Si al clonar no abren:
