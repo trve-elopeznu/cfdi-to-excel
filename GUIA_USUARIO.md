@@ -21,11 +21,9 @@ Normalmente la deja instalada la persona de soporte. Si te toca a ti:
    3. **Tu RFC.**
    Después pregunta si quieres procesar las facturas en ese momento.
 
-Cuando empieces un bimestre nuevo (otra carpeta de facturas) o un año nuevo, abre Terminal y escribe:
-```
-cd ~/Documents/herramienta-facturas && make setup
-```
-Presiona **Enter** en cada pregunta para conservar el valor actual.
+Cuando empieces un bimestre nuevo (otra carpeta de facturas) o un año nuevo, haz **doble clic en `configurar.command`**
+y responde las mismas preguntas. Presiona **Enter** en cada una para conservar el valor actual
+(ver la sección **4. Rutina de cada mes**).
 
 ### Editar `config.ini` a mano (opcional)
 1. En Finder abre la carpeta **Documentos → herramienta-facturas**.
@@ -70,7 +68,70 @@ con lo que conviene revisar. Puedes agregar notas o columnas a la derecha: la he
 
 ---
 
-## 4. Actualizar la herramienta
+## 4. Rutina de cada mes
+
+Haz esto **cada mes**, por ejemplo en los primeros 5 días del mes siguiente, antes de enviar la información al contador.
+También puedes procesar varias veces durante el mes: solo se agregan las facturas nuevas.
+
+### Durante el mes
+- Cada vez que recibas una factura, descarga **los dos archivos** (XML y PDF) y guárdalos en la carpeta del bimestre,
+  por ejemplo `Dropbox/DPS/SAT Lalo/2026/Facturas NOV - DIC`.
+- Usa el **mismo nombre** para los dos archivos: `Gas Auto 16 NOV.xml` y `Gas Auto 16 NOV.pdf`,
+  o bien `Gas Auto 16 NOV XML.xml` y `Gas Auto 16 NOV.pdf`.
+- Usa nombres que expliquen el gasto: ese nombre aparece en la columna **Concepto** del Excel.
+
+### Al cerrar el mes (paso a paso)
+
+1. **Revisa que estén todas las facturas del mes** en la carpeta: un XML y un PDF por cada compra.
+2. **¿Empezó un bimestre nuevo?** (enero, marzo, mayo, julio, septiembre, noviembre)
+   Si guardas las facturas en una carpeta nueva (por ejemplo `Facturas ENE - FEB`), primero crea esa carpeta en Finder
+   y luego haz **doble clic en `configurar.command`**:
+   - En la 1.ª pregunta **arrastra la carpeta nueva** a la ventana y presiona **Enter**.
+   - En las demás preguntas solo presiona **Enter**.
+   - Cuando pregunte *¿Procesar las facturas ahora?*, responde **n** si todavía no terminas de reunir las facturas.
+
+   > Si el mes que cierras es el último de un bimestre (por ejemplo diciembre), procésalo **antes** de cambiar de carpeta.
+
+3. **¿Empezó un año nuevo?** Crea en Dropbox las carpetas del año, por ejemplo `SAT Lalo/2027/Gastos_Facturados`
+   y `SAT Lalo/2027/Facturas ENE - FEB`. Luego, en `configurar.command`, arrastra **las dos** carpetas nuevas
+   (la de facturas y la de los Excel).
+4. **Cierra Excel** por completo (Excel → Salir).
+5. Haz **doble clic en `ejecutar.command`** y espera el **RESUMEN**.
+6. Se abren los Excel del mes (o de los dos meses, si había facturas de ambos). En **cada** Excel revisa:
+   - [ ] La hoja del mes (`NOV`, `DIC`…): que estén todas las facturas, con fecha, proveedor y montos correctos.
+   - [ ] Las **notas de crédito** salen en **negativo** (entre paréntesis): es correcto.
+   - [ ] La hoja **Advertencias**: corrige lo que aparezca (ver la tabla de abajo).
+7. Si corregiste algo (un PDF faltante o un nombre mal escrito), **cierra los Excel** y vuelve a hacer doble clic en
+   `ejecutar.command`. No se duplica nada: solo se agrega lo que faltaba.
+8. Guarda los Excel (**Cmd + S**) y ciérralos. Ya puedes enviarlos o compartirlos.
+
+### Qué corregir según la hoja Advertencias
+
+| Advertencia | Qué hacer |
+|---|---|
+| **PDF faltante** | Descarga el PDF de esa factura y guárdalo con el mismo nombre que el XML. |
+| **PDF sin XML** | Falta el XML o el nombre no coincide (por ejemplo `Pleuche` en lugar de `Peluche`). Descarga el XML o corrige el nombre. |
+| **Error** (XML mal formado / no es un CFDI) | El XML está dañado: descárgalo de nuevo del portal del proveedor o del SAT. |
+| **Nota de crédito** | Solo informa que se anotó en negativo. Confirma que sea una devolución o descuento. |
+| **Moneda extranjera** | Está en dólares u otra moneda y no se convirtió. Si el contador lo pide, conviértelo a mano. |
+| **RFC no coincide** | La factura no está a tu nombre. Pide al proveedor que la corrija. |
+| **Omitida (Pago / Traslado)** | Es un complemento de pago: no es un gasto nuevo. No hay que hacer nada. |
+
+> Las advertencias ya corregidas se quedan en la hoja como historial. Puedes borrar esas filas a mano si quieres.
+
+### Qué NO hacer
+- **No** cambies el nombre de los Excel ni los muevas de la carpeta `Gastos_Facturados`: la herramienta los busca ahí con ese nombre.
+- **No** borres la columna oculta **H (UUID)** ni la hoja oculta `_control`: así la herramienta sabe qué facturas ya registró.
+- **Si borras una fila** del Excel, esa factura **no** se vuelve a agregar sola. Si la borraste por error, recupérala de
+  la carpeta `backups` o pide ayuda a soporte.
+- **No** proceses con el Excel abierto: la herramienta te avisará y no hará cambios.
+
+### Una vez al mes (recomendado)
+- Haz doble clic en **`actualizar.command`** para tener la última versión.
+
+---
+
+## 5. Actualizar la herramienta
 
 1. Doble clic en **`actualizar.command`**.
 2. Verás algo como `Actualizado: 1.0.0 → 1.1.0`, o "Ya tienes la versión más reciente".
@@ -80,7 +141,7 @@ Tu `config.ini`, tus facturas y tus Excel **nunca** se modifican al actualizar.
 
 ---
 
-## 5. Qué significan los mensajes
+## 6. Qué significan los mensajes
 
 | Mensaje | Qué significa | Qué hacer |
 |---|---|---|
@@ -97,7 +158,7 @@ Tu `config.ini`, tus facturas y tus Excel **nunca** se modifican al actualizar.
 
 ---
 
-## 6. Problemas frecuentes
+## 7. Problemas frecuentes
 
 **"El archivo de Excel parece estar ABIERTO"**
 Cierra el Excel (Cmd + W o Excel → Salir) y vuelve a hacer doble clic en `ejecutar.command`.
@@ -121,7 +182,7 @@ botón **+** → Aplicaciones → Utilidades → Terminal. Cierra Terminal y vue
 Haz doble clic en `instalar.command`. Si sigue fallando, en Terminal: `brew install python`.
 
 **"La carpeta de facturas no existe"**
-Revisa `carpeta_facturas` en config.ini: sin comillas, con mayúsculas y acentos exactos.
+Seguramente la carpeta se renombró o se movió. Haz doble clic en `configurar.command` y vuelve a arrastrar la carpeta.
 
 **"El RFC … no es válido"**
 Escribe tu RFC completo en `rfc_propio`, sin espacios.

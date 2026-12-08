@@ -2,6 +2,11 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y [SemVer](https://semver.org/lang/es/).
 
+## [1.2.1] - 2026-12-08
+### Añadido
+- `configurar.command`: doble clic para cambiar la carpeta de facturas, la de los Excel o el RFC (mismo asistente que `make setup`).
+- GUIA_USUARIO: sección **4. Rutina de cada mes** (checklist de cierre mensual, cambio de bimestre o de año, qué corregir según Advertencias y qué no hacer).
+
 ## [1.2.0] - 2026-12-08
 ### Cambiado
 - **Un Excel por mes** (`Registro de gastos 2026-11 NOV.xlsx`, hoja `NOV`) en lugar de uno por año con hojas bimestrales.

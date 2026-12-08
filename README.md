@@ -77,7 +77,8 @@ sin IVA (exento y tasa 0), USD con IEPS, pago, malformado y no-CFDI. Los nombres
    ```
 4. Los usuarios hacen doble clic en `actualizar.command` (fast-forward; nunca descarta cambios locales).
 
-Si agregas un `.command` nuevo: `git update-index --chmod=+x nuevo.command`.
+Scripts para la persona usuaria: `instalar.command`, `ejecutar.command`, `configurar.command` (asistente de
+`make setup` con doble clic) y `actualizar.command`. Si agregas un `.command` nuevo: `git update-index --chmod=+x nuevo.command`.
 
 ## Instalación en la Mac remota (copiar y pegar en Terminal)
 
