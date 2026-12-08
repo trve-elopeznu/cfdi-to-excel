@@ -58,7 +58,7 @@ rfc_propio = LONE871117J96
    ```
    RESUMEN: 2 facturas nuevas, 0 omitidas, 0 errores
    ```
-5. Presiona **Enter** para cerrar. El Excel se abre solo (si está activado en config.ini).
+5. Se abren a la vez los Excel que cambiaron (uno por mes). Revísalos, guárdalos y presiona **Enter** para cerrar la ventana negra.
 
 Se crea **un Excel por mes** en la carpeta de los Excel, por ejemplo `Registro de gastos 2026-11 NOV.xlsx`
 y `Registro de gastos 2026-12 DIC.xlsx`. Si procesaste facturas de dos meses, **se abren los dos Excel a la vez**:
