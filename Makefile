@@ -4,7 +4,7 @@ PYTHON ?=
 CONFIG ?= config.ini
 COMUN := source scripts/comun.sh
 
-.PHONY: ayuda setup instalar venv test ejecutar config version limpiar
+.PHONY: ayuda setup instalar venv test ejecutar config version nueva-version verificar limpiar
 
 ayuda: ## Muestra esta ayuda
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-10s %s\n", $$1, $$2}'
@@ -34,6 +34,12 @@ config: ## Crea config.ini a partir del ejemplo (si no existe)
 
 version: ## Muestra la versión
 	@cat VERSION
+
+nueva-version: ## Sube la versión y crea la sección del CHANGELOG (V=X.Y.Z)
+	@scripts/nueva_version.sh "$(V)"
+
+verificar: test ## Pruebas + VERSION/CHANGELOG/permisos listos para PR
+	@scripts/verificar_version.sh
 
 limpiar: ## Borra venv/ y cachés (no toca config.ini, backups ni logs)
 	rm -rf venv .pytest_cache
