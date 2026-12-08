@@ -45,6 +45,9 @@ fi
 while read -r modo _ _ archivo; do
   [ "$modo" = "100755" ] || falla "$archivo no es ejecutable en Git. Usa: git update-index --chmod=+x \"$archivo\""
 done < <(git ls-files -s -- '*.command' 'scripts/*.sh')
+while read -r archivo; do
+  [ -n "$archivo" ] && falla "$archivo es nuevo y no está en Git. Usa: git add \"$archivo\" && git update-index --chmod=+x \"$archivo\""
+done < <(git ls-files --others --exclude-standard -- '*.command' 'scripts/*.sh')
 
 if [ "$errores" -gt 0 ]; then
   echo "Verificación fallida ($errores problema(s))."

@@ -76,6 +76,7 @@ sin IVA (exento y tasa 0), USD con IEPS, pago, malformado y no-CFDI. Los nombres
 ```bash
 git switch main && git pull --ff-only
 git switch -c feat/mi-cambio              # feat/ fix/ docs/ chore/
+git config core.fileMode true             # solo en tu copia de desarrollo (setup lo pone en false)
 
 # … código + pruebas en tests/ …
 make test

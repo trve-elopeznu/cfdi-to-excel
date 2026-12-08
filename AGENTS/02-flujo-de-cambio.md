@@ -20,7 +20,10 @@ Sigue los pasos en orden. Cada paso tiene un **criterio de salida**: no avances 
 git switch main
 git pull --ff-only
 git switch -c feat/descripcion-corta     # feat/ fix/ docs/ chore/
+git config core.fileMode true            # en la máquina de desarrollo: que Git vea los cambios de chmod
 ```
+> `make setup` / `instalar.command` ponen `core.fileMode false` (correcto en la Mac de la persona usuaria).
+> En una copia de desarrollo vuelve a ponerlo en `true`; si no, Git ignora `chmod +x`.
 **Criterio de salida:** `git status` limpio, en la rama nueva.
 
 ## 3. Escribir la prueba primero
