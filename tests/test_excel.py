@@ -169,3 +169,41 @@ def test_abre_todos_los_excel_modificados(entorno, monkeypatch):
     llamadas.clear()
     assert m.main(["--config", str(entorno["config"])]) == 0  # sin cambios: no abre nada
     assert llamadas == []
+
+
+def test_carpeta_del_mes_preguntada_y_recordada(entorno, capsys):
+    import cfdi_excel.main as m
+    from cfdi_excel.config import cargar_config as cargar
+    octubre = entorno["raiz"] / "Facturas OCT"
+    copiar("cfdi40_ingreso.xml", entorno["carpeta"])          # carpeta anterior (NOV)
+    copiar("cfdi33_emitida_retenciones.xml", octubre)        # carpeta nueva del mes
+    arrastrada = str(octubre).replace(" ", "\\ ") + " "
+
+    respuestas = iter([arrastrada])
+    assert m.main(["--config", str(entorno["config"]), "--no-abrir", "--preguntar-carpeta"],
+                  entrada=lambda _p: next(respuestas)) == 0
+    assert "1 XML encontrados" in capsys.readouterr().out
+    assert cargar(entorno["config"]).carpeta_facturas == octubre       # se recuerda
+    assert entorno["excel_dic"].exists() and not entorno["excel"].exists()  # solo se procesó la carpeta elegida
+
+    respuestas = iter([""])  # Enter = misma carpeta
+    assert m.main(["--config", str(entorno["config"]), "--no-abrir", "--preguntar-carpeta"],
+                  entrada=lambda _p: next(respuestas)) == 0
+    assert "Última usada: " + str(octubre) in capsys.readouterr().out
+
+
+def test_carpeta_por_argumento(entorno):
+    import cfdi_excel.main as m
+    copiar("cfdi40_ingreso.xml", entorno["carpeta"])
+    assert m.main(["--config", str(entorno["config"]), "--no-abrir", "--carpeta", "/no/existe"]) == 2
+    assert m.main(["--config", str(entorno["config"]), "--no-abrir", "--carpeta", str(entorno["carpeta"])]) == 0
+    assert entorno["excel"].exists()
+    assert cargar_config(entorno["config"]).carpeta_facturas == entorno["carpeta"]
+
+
+def test_cancelar_pregunta(entorno):
+    import cfdi_excel.main as m
+
+    def ctrl_c(_p):
+        raise KeyboardInterrupt
+    assert m.main(["--config", str(entorno["config"]), "--preguntar-carpeta"], entrada=ctrl_c) == 130

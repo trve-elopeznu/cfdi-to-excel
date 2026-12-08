@@ -77,8 +77,9 @@ def _sin_ejemplo(texto: str) -> str:
 
 
 def pedir_carpeta(entrada: Entrada, titulo: str, defecto: str, contar_xml: bool) -> Path:
-    print(f"\n{titulo}")
-    print("   Escribe la ruta o ARRASTRA la carpeta desde Finder a esta ventana y presiona Enter.")
+    if titulo:
+        print(f"\n{titulo}")
+        print("   Escribe la ruta o ARRASTRA la carpeta desde Finder a esta ventana y presiona Enter.")
     while True:
         texto = limpiar_ruta(_preguntar(entrada, "   Carpeta", defecto))
         if not texto:
@@ -157,7 +158,7 @@ def main(argv: Optional[List[str]] = None, entrada: Entrada = input) -> int:
         if carpeta is None:
             return 2
     else:
-        carpeta = pedir_carpeta(entrada, "1) ORIGEN: carpeta donde están las facturas (XML y PDF)",
+        carpeta = pedir_carpeta(entrada, "1) ORIGEN: carpeta de facturas (XML y PDF). Se puede cambiar en cada ejecución.",
                                 _sin_ejemplo(actuales.get("carpeta_facturas", "")), contar_xml=True)
 
     if args.carpeta_excel:

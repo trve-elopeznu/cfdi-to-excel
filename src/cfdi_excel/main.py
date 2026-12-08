@@ -10,10 +10,10 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from decimal import Decimal
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple
+from typing import Callable, Dict, List, Optional, Tuple
 
 from . import RAIZ_PROYECTO, __version__
-from .config import Config, ConfigError, cargar_config
+from .config import Config, ConfigError, cargar_config, guardar_valor
 from .excel_writer import (
     ExcelBloqueadoError,
     ExcelInvalidoError,
@@ -241,11 +241,40 @@ def abrir_excels(libros: List[Path]) -> None:
     subprocess.run(["open", *[str(p) for p in sorted(libros)]], check=False)
 
 
-def main(argv: Optional[List[str]] = None) -> int:
+def elegir_carpeta(cfg: Config, args: argparse.Namespace, entrada: Callable[[str], str]) -> Optional[Path]:
+    """Carpeta de facturas de esta corrida: --carpeta, o preguntada (Enter = la última usada).
+
+    La elegida se guarda en config.ini como 'carpeta_facturas' para proponerla la próxima vez.
+    """
+    from .setup import limpiar_ruta, pedir_carpeta
+
+    if args.carpeta:
+        carpeta = Path(limpiar_ruta(args.carpeta)).expanduser().resolve()
+        if not carpeta.is_dir():
+            print(f"\n❌ La carpeta de facturas no existe:\n  {carpeta}\n")
+            return None
+    elif args.preguntar_carpeta:
+        anterior = cfg.carpeta_facturas
+        print("\n¿Qué carpeta de facturas quieres procesar?")
+        print(f"   Última usada: {anterior}")
+        print("   • Presiona Enter para usar la misma, o")
+        print("   • ARRASTRA aquí la carpeta del mes (desde Finder) y presiona Enter.")
+        carpeta = pedir_carpeta(entrada, "", str(anterior) if anterior.is_dir() else "", contar_xml=True)
+    else:
+        return cfg.carpeta_facturas
+    if carpeta != cfg.carpeta_facturas:
+        guardar_valor(cfg.ruta_config, "carpeta_facturas", str(carpeta))
+    return carpeta
+
+
+def main(argv: Optional[List[str]] = None, entrada: Callable[[str], str] = input) -> int:
     _configurar_salida_utf8()
     ap = argparse.ArgumentParser(prog="cfdi_excel", description="Registra facturas CFDI (XML) en Excel.")
     ap.add_argument("--config", default=str(RAIZ_PROYECTO / "config.ini"), help="Ruta de config.ini")
     ap.add_argument("--no-abrir", action="store_true", help="No abrir el Excel al terminar")
+    ap.add_argument("--carpeta", help="Carpeta de facturas a procesar (se recuerda para la próxima vez)")
+    ap.add_argument("--preguntar-carpeta", action="store_true",
+                    help="Preguntar la carpeta de facturas (Enter = la última usada)")
     ap.add_argument("--version", action="version", version=f"cfdi_excel {__version__}")
     args = ap.parse_args(argv)
 
@@ -254,6 +283,15 @@ def main(argv: Optional[List[str]] = None) -> int:
     except ConfigError as e:
         print(f"\n❌ Problema con la configuración:\n{e}\n")
         return 2
+
+    try:
+        carpeta = elegir_carpeta(cfg, args, entrada)
+    except (KeyboardInterrupt, SystemExit):
+        print("\nCancelado. No se procesó nada.")
+        return 130
+    if carpeta is None:
+        return 2
+    cfg.carpeta_facturas = carpeta
 
     archivo_log = configurar_logging(cfg.carpeta_logs)
     log.debug("==== Inicio versión %s, config %s ====", __version__, cfg.ruta_config)

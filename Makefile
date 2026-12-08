@@ -26,8 +26,8 @@ instalar: ## Crea venv/ e instala dependencias de ejecución y de pruebas
 test: instalar ## Ejecuta las pruebas (pytest)
 	@venv/bin/python -m pytest
 
-ejecutar: venv ## Procesa las facturas con config.ini
-	@$(COMUN) && ejecutar_python --config "$(CONFIG)" --no-abrir
+ejecutar: venv ## Procesa las facturas (CARPETA=... opcional; por defecto la última usada)
+	@$(COMUN) && ejecutar_python --config "$(CONFIG)" --no-abrir $(if $(CARPETA),--carpeta "$(CARPETA)")
 
 config: ## Crea config.ini a partir del ejemplo (si no existe)
 	@[ -f config.ini ] && echo "config.ini ya existe" || (cp config.example.ini config.ini && echo "config.ini creado")

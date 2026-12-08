@@ -2,6 +2,12 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y [SemVer](https://semver.org/lang/es/).
 
+## [1.3.0] - 2026-12-08
+### Cambiado
+- `ejecutar.command` **pregunta en cada ejecución la carpeta de facturas** a procesar (arrastrar desde Finder; Enter = la última usada, que se recuerda en `config.ini`). Las carpetas pueden ser mensuales, bimestrales o como prefiera el usuario.
+- Nuevos parámetros `--carpeta` y `--preguntar-carpeta`; `make ejecutar CARPETA=...`.
+- GUIA_USUARIO: uso diario y rutina mensual actualizados.
+
 ## [1.2.1] - 2026-12-08
 ### Añadido
 - `configurar.command`: doble clic para cambiar la carpeta de facturas, la de los Excel o el RFC (mismo asistente que `make setup`).

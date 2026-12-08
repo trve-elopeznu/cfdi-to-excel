@@ -26,7 +26,7 @@ verificar que **ningún** Excel esté abierto → insertar filas nuevas → adve
 |---|---|
 | Columnas | `Fecha, Razon Social, RFC, Concepto, Subtotal, IVA, TOTAL` (como el ejemplo). Columna **H = UUID oculta**. |
 | Formatos | Fecha `d-mmm-yy`, importes contables con etiqueta `"MXN"` (mismo formato contable del ejemplo, que usaba "PLN"). Ambos configurables en `[formato]`. |
-| Carpetas | `carpeta_facturas` = **origen** (XML/PDF, recursivo). `carpeta_excel` = **destino** fijo de los Excel (p. ej. `…/SAT Lalo/2026/Gastos_Facturados`). |
+| Carpetas | `carpeta_facturas` = **origen** (XML/PDF, recursivo); `ejecutar.command` la **pregunta en cada corrida** (`--preguntar-carpeta`, Enter = última usada, se guarda en config.ini). `make ejecutar CARPETA=...` / `--carpeta` la fija sin preguntar. `carpeta_excel` = **destino** fijo de los Excel (p. ej. `…/SAT Lalo/2026/Gastos_Facturados`). |
 | Excel | **Uno por mes** según la fecha de emisión: `Registro de gastos 2026-11 NOV.xlsx` (`nombre_excel`). Si en una corrida hay facturas de 2 meses se crean/actualizan 2 libros. |
 | Apertura | Al terminar se abren **a la vez** todos los Excel creados o modificados (`abrir_excel_al_terminar`). Si no hubo cambios no se abre ninguno. |
 | Hoja | `hoja = auto` → abreviatura del mes (`NOV`). |

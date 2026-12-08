@@ -21,9 +21,9 @@ Normalmente la deja instalada la persona de soporte. Si te toca a ti:
    3. **Tu RFC.**
    Después pregunta si quieres procesar las facturas en ese momento.
 
-Cuando empieces un bimestre nuevo (otra carpeta de facturas) o un año nuevo, haz **doble clic en `configurar.command`**
-y responde las mismas preguntas. Presiona **Enter** en cada una para conservar el valor actual
-(ver la sección **4. Rutina de cada mes**).
+La carpeta de facturas se elige **cada vez** que procesas (ver sección 3). Solo para cambiar la carpeta de los Excel
+(por ejemplo al empezar un año) o el RFC, haz **doble clic en `configurar.command`**; presiona **Enter** en cada
+pregunta para conservar el valor actual.
 
 ### Editar `config.ini` a mano (opcional)
 1. En Finder abre la carpeta **Documentos → herramienta-facturas**.
@@ -47,21 +47,32 @@ rfc_propio = LONE871117J96
 
 ## 3. Uso diario
 
-1. Guarda el **XML** y el **PDF** de cada factura en tu carpeta de facturas.
-   Por ejemplo, una carpeta por bimestre: `Facturas NOV - DIC`.
+1. Guarda el **XML** y el **PDF** de cada factura en una carpeta. **Tú eliges cómo organizarlas**: una carpeta por mes
+   (`Facturas NOV`), por bimestre (`Facturas NOV - DIC`) o como prefieras.
    Dale el mismo nombre a los dos archivos. También se acepta `Nombre XML.xml` junto a `Nombre.pdf`.
 2. Asegúrate de que el **Excel esté cerrado**.
 3. En Finder, haz **doble clic en `ejecutar.command`**.
-4. Se abre una ventana negra con el avance. Al final verás algo como:
+4. La ventana te pregunta **qué carpeta de facturas procesar**:
+   ```
+   ¿Qué carpeta de facturas quieres procesar?
+      Última usada: /Users/…/SAT Lalo/2026/Facturas OCT
+      • Presiona Enter para usar la misma, o
+      • ARRASTRA aquí la carpeta del mes (desde Finder) y presiona Enter.
+   ```
+   - Si es la misma carpeta de la vez anterior, solo presiona **Enter**.
+   - Si es otra carpeta (un mes nuevo), **arrástrala** desde Finder a la ventana negra y presiona **Enter**.
+   - Te dice cuántos XML encontró (`✅ 45 XML encontrados (0 sin PDF)`) y empieza a procesar.
+   - Si te equivocaste, presiona **Ctrl + C** para cancelar sin cambiar nada.
+5. Al final verás algo como:
    ```
    RESUMEN: 2 facturas nuevas, 0 omitidas, 0 errores
    ```
-5. Se abren a la vez los Excel que cambiaron (uno por mes). Revísalos, guárdalos y presiona **Enter** para cerrar la ventana negra.
+6. Se abren a la vez los Excel que cambiaron (uno por mes). Revísalos, guárdalos y presiona **Enter** para cerrar la ventana negra.
 
-Se crea **un Excel por mes** en la carpeta de los Excel, por ejemplo `Registro de gastos 2026-11 NOV.xlsx`
-y `Registro de gastos 2026-12 DIC.xlsx`. Si procesaste facturas de dos meses, **se abren los dos Excel a la vez**:
-revísalos y guárdalos (Cmd + S). Cada Excel tiene la hoja del mes y una hoja **Advertencias**
-con lo que conviene revisar. Puedes agregar notas o columnas a la derecha: la herramienta no las borra.
+Los Excel se guardan **siempre** en la misma carpeta (por ejemplo `Gastos_Facturados`), **uno por mes** según la fecha
+de cada factura: `Registro de gastos 2026-11 NOV.xlsx`, `Registro de gastos 2026-12 DIC.xlsx`… Si la carpeta que
+procesaste tiene facturas de dos meses, **se abren los dos Excel a la vez**. Cada Excel tiene la hoja del mes y una hoja
+**Advertencias** con lo que conviene revisar. Puedes agregar notas o columnas a la derecha: la herramienta no las borra.
 
 > **Atajo (opcional):** para tenerlo a mano, arrastra `ejecutar.command` al **Dock** (lado derecho, junto a la papelera),
 > o haz clic derecho → **Crear alias** y mueve el alias al Escritorio.
@@ -74,36 +85,37 @@ Haz esto **cada mes**, por ejemplo en los primeros 5 días del mes siguiente, an
 También puedes procesar varias veces durante el mes: solo se agregan las facturas nuevas.
 
 ### Durante el mes
-- Cada vez que recibas una factura, descarga **los dos archivos** (XML y PDF) y guárdalos en la carpeta del bimestre,
-  por ejemplo `Dropbox/DPS/SAT Lalo/2026/Facturas NOV - DIC`.
+- Crea (en Finder) la carpeta donde guardarás las facturas del mes, por ejemplo
+  `Dropbox/DPS/SAT Lalo/2026/Facturas NOV`.
+- Cada vez que recibas una factura, descarga **los dos archivos** (XML y PDF) y guárdalos en esa carpeta.
 - Usa el **mismo nombre** para los dos archivos: `Gas Auto 16 NOV.xml` y `Gas Auto 16 NOV.pdf`,
   o bien `Gas Auto 16 NOV XML.xml` y `Gas Auto 16 NOV.pdf`.
 - Usa nombres que expliquen el gasto: ese nombre aparece en la columna **Concepto** del Excel.
 
 ### Al cerrar el mes (paso a paso)
 
-1. **Revisa que estén todas las facturas del mes** en la carpeta: un XML y un PDF por cada compra.
-2. **¿Empezó un bimestre nuevo?** (enero, marzo, mayo, julio, septiembre, noviembre)
-   Si guardas las facturas en una carpeta nueva (por ejemplo `Facturas ENE - FEB`), primero crea esa carpeta en Finder
-   y luego haz **doble clic en `configurar.command`**:
-   - En la 1.ª pregunta **arrastra la carpeta nueva** a la ventana y presiona **Enter**.
-   - En las demás preguntas solo presiona **Enter**.
-   - Cuando pregunte *¿Procesar las facturas ahora?*, responde **n** si todavía no terminas de reunir las facturas.
-
-   > Si el mes que cierras es el último de un bimestre (por ejemplo diciembre), procésalo **antes** de cambiar de carpeta.
-
-3. **¿Empezó un año nuevo?** Crea en Dropbox las carpetas del año, por ejemplo `SAT Lalo/2027/Gastos_Facturados`
-   y `SAT Lalo/2027/Facturas ENE - FEB`. Luego, en `configurar.command`, arrastra **las dos** carpetas nuevas
-   (la de facturas y la de los Excel).
-4. **Cierra Excel** por completo (Excel → Salir).
-5. Haz **doble clic en `ejecutar.command`** y espera el **RESUMEN**.
-6. Se abren los Excel del mes (o de los dos meses, si había facturas de ambos). En **cada** Excel revisa:
+1. **Revisa que estén todas las facturas del mes** en su carpeta: un XML y un PDF por cada compra.
+2. **Cierra Excel** por completo (Excel → Salir).
+3. Haz **doble clic en `ejecutar.command`**.
+4. Cuando pregunte la carpeta, **arrastra la carpeta de facturas de ese mes** y presiona **Enter**
+   (o solo **Enter** si es la misma de la vez anterior). Espera el **RESUMEN**.
+5. Se abren los Excel del mes (o de dos meses, si la carpeta tenía facturas de ambos). En **cada** Excel revisa:
    - [ ] La hoja del mes (`NOV`, `DIC`…): que estén todas las facturas, con fecha, proveedor y montos correctos.
    - [ ] Las **notas de crédito** salen en **negativo** (entre paréntesis): es correcto.
    - [ ] La hoja **Advertencias**: corrige lo que aparezca (ver la tabla de abajo).
-7. Si corregiste algo (un PDF faltante o un nombre mal escrito), **cierra los Excel** y vuelve a hacer doble clic en
-   `ejecutar.command`. No se duplica nada: solo se agrega lo que faltaba.
-8. Guarda los Excel (**Cmd + S**) y ciérralos. Ya puedes enviarlos o compartirlos.
+6. Si corregiste algo (un PDF faltante o un nombre mal escrito), **cierra los Excel** y vuelve a hacer doble clic en
+   `ejecutar.command` con la **misma carpeta** (Enter). No se duplica nada: solo se agrega lo que faltaba.
+7. Guarda los Excel (**Cmd + S**) y ciérralos. Ya puedes enviarlos o compartirlos.
+
+> Procesar una carpeta que ya procesaste, o una carpeta con facturas de varios meses, **no duplica nada**:
+> cada factura se reconoce por su folio fiscal (UUID) y va siempre al Excel de su mes.
+
+### ¿Empezó un año nuevo?
+Los Excel de cada año conviene guardarlos en su propia carpeta. Crea en Dropbox la carpeta del año,
+por ejemplo `SAT Lalo/2027/Gastos_Facturados`, y luego haz **doble clic en `configurar.command`**:
+- 1.ª pregunta (carpeta de facturas): arrastra la carpeta de facturas de enero, o presiona **Enter**.
+- 2.ª pregunta (carpeta de los Excel): **arrastra la carpeta `Gastos_Facturados` nueva**.
+- 3.ª pregunta (RFC): **Enter**.
 
 ### Qué corregir según la hoja Advertencias
 
@@ -182,7 +194,7 @@ botón **+** → Aplicaciones → Utilidades → Terminal. Cierra Terminal y vue
 Haz doble clic en `instalar.command`. Si sigue fallando, en Terminal: `brew install python`.
 
 **"La carpeta de facturas no existe"**
-Seguramente la carpeta se renombró o se movió. Haz doble clic en `configurar.command` y vuelve a arrastrar la carpeta.
+Seguramente la carpeta se renombró o se movió. Vuelve a ejecutar `ejecutar.command` y **arrastra** la carpeta correcta cuando la pida.
 
 **"El RFC … no es válido"**
 Escribe tu RFC completo en `rfc_propio`, sin espacios.

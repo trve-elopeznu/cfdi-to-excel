@@ -55,6 +55,16 @@ def _bool(valor: str) -> bool:
     return _limpiar(valor).lower() in ("si", "sí", "yes", "true", "1", "s")
 
 
+def guardar_valor(ruta: Path, clave: str, valor: str) -> None:
+    """Cambia una sola línea 'clave = valor' de config.ini conservando el resto del archivo."""
+    texto = Path(ruta).read_text(encoding="utf-8-sig")
+    patron = re.compile(rf"^(\s*{re.escape(clave)}\s*=).*$", re.MULTILINE)
+    texto, n = patron.subn(lambda m: f"{m.group(1)} {valor}", texto, count=1)
+    if n == 0:
+        texto = re.sub(r"^\[general\]\s*$", lambda m: f"{m.group(0)}\n{clave} = {valor}", texto, count=1, flags=re.M)
+    Path(ruta).write_text(texto, encoding="utf-8")
+
+
 def cargar_config(ruta: Path) -> Config:
     ruta = Path(ruta).expanduser().resolve()
     if not ruta.is_file():
