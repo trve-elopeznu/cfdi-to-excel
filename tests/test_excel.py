@@ -1,0 +1,150 @@
+import unicodedata
+from datetime import datetime
+from decimal import Decimal
+
+import pytest
+from openpyxl import load_workbook
+
+from cfdi_excel.config import cargar_config
+from cfdi_excel.excel_writer import COL_UUID, ExcelBloqueadoError
+from cfdi_excel.main import ejecutar, main
+from conftest import EXCEL_EJEMPLO, copiar
+
+VALIDAS = ["cfdi40_ingreso.xml", "cfdi33_emitida_retenciones.xml", "cfdi40_egreso.xml",
+           "cfdi40_sin_iva.xml", "cfdi40_usd.xml"]
+
+
+def poblar(carpeta, incluir_invalidos=True):
+    for nombre in VALIDAS + ["cfdi40_pago.xml"]:
+        copiar(nombre, carpeta, con_pdf=nombre != "cfdi40_usd.xml")
+    if incluir_invalidos:
+        copiar("malformado.xml", carpeta)
+        copiar("no_cfdi.xml", carpeta, con_pdf=False)
+
+
+def filas(ws):
+    return [r for r in ws.iter_rows(min_row=2, max_col=8, values_only=True) if r[0] is not None]
+
+
+def test_proceso_completo_y_orden(entorno):
+    poblar(entorno["carpeta"])
+    r = ejecutar(cargar_config(entorno["config"]))
+    assert (r.nuevas, r.omitidas, r.errores) == (5, 1, 2)
+
+    wb = load_workbook(entorno["excel"])
+    assert wb.sheetnames == ["NOV-DIC", "Advertencias", "_control"]
+    assert wb["_control"].sheet_state == "hidden"
+    ws = wb["NOV-DIC"]
+    datos = filas(ws)
+    fechas = [d[0] for d in datos]
+    assert fechas == sorted(fechas)
+    assert [d[3] for d in datos] == ["cfdi40_sin_iva", "cfdi40_ingreso", "cfdi40_egreso",
+                                     "cfdi40_usd", "cfdi33_emitida_retenciones"]
+    egreso = datos[2]
+    assert (egreso[4], egreso[5], egreso[6]) == (-200, -32, -232)
+    emitida = datos[4]
+    assert emitida[1] == "COMERCIALIZADORA ÁGUILA Y PEÑA SA DE CV"
+    assert (emitida[4], emitida[5], emitida[6]) == (5000, 800, Decimal("4766.67").__float__())
+    assert ws.column_dimensions["H"].hidden
+
+    tipos = {row[1] for row in wb["Advertencias"].iter_rows(min_row=2, values_only=True)}
+    assert {"Error", "Omitida", "Moneda extranjera", "Nota de crédito", "PDF faltante"} <= tipos
+
+
+def test_doble_ejecucion_no_duplica(entorno):
+    poblar(entorno["carpeta"])
+    cfg = cargar_config(entorno["config"])
+    ejecutar(cfg)
+    adv_antes = load_workbook(entorno["excel"])["Advertencias"].max_row
+    r2 = ejecutar(cfg)
+    assert r2.nuevas == 0 and r2.ya_registradas == 5
+    assert r2.respaldos == []  # nada cambió: no se reescribe ni respalda
+    wb = load_workbook(entorno["excel"])
+    assert len(filas(wb["NOV-DIC"])) == 5
+    assert wb["Advertencias"].max_row == adv_antes
+
+
+def test_incremental_respeta_trabajo_manual_y_respalda(entorno):
+    copiar("cfdi40_ingreso.xml", entorno["carpeta"])
+    copiar("cfdi33_emitida_retenciones.xml", entorno["carpeta"])
+    cfg = cargar_config(entorno["config"])
+    ejecutar(cfg)
+
+    wb = load_workbook(entorno["excel"])
+    ws = wb["NOV-DIC"]
+    ws["I2"] = "nota manual"            # fila de cfdi40_ingreso (15-nov)
+    ws["B3"] = "NOMBRE CORREGIDO A MANO"  # fila de la emitida (02-dic)
+    wb.save(entorno["excel"])
+
+    copiar("cfdi40_sin_iva.xml", entorno["carpeta"])  # 05-nov: va antes de todo
+    r = ejecutar(cfg)
+    assert r.nuevas == 1 and len(r.respaldos) == 1
+    assert r.respaldos[0].parent.name == "backups"
+    assert r.respaldos[0].name.startswith("Registro de gastos 2026_backup_")
+
+    ws = load_workbook(entorno["excel"])["NOV-DIC"]
+    assert ws["D2"].value == "cfdi40_sin_iva"
+    assert ws["D3"].value == "cfdi40_ingreso" and ws["I3"].value == "nota manual"
+    assert ws["B4"].value == "NOMBRE CORREGIDO A MANO"
+
+
+def test_formato_identico_al_ejemplo(entorno):
+    if not EXCEL_EJEMPLO.exists():
+        pytest.skip("No está el Excel de ejemplo")
+    copiar("cfdi40_ingreso.xml", entorno["carpeta"])
+    ejecutar(cargar_config(entorno["config"]))
+    ej = load_workbook(EXCEL_EJEMPLO).active
+    ws = load_workbook(entorno["excel"])["NOV-DIC"]
+    assert ws.title == ej.title
+    for col in "ABCDEFG":
+        assert ws[f"{col}1"].value == ej[f"{col}1"].value
+        assert ws.column_dimensions[col].width == pytest.approx(ej.column_dimensions[col].width)
+        for fila in (1, 2):
+            a, b = ws[f"{col}{fila}"], ej[f"{col}{fila}"]
+            assert a.number_format == b.number_format.replace('"PLN"', '"MXN"'), f"{col}{fila}"
+            assert (a.font.name, a.font.sz, bool(a.font.b)) == (b.font.name, b.font.sz, bool(b.font.b)), f"{col}{fila}"
+            assert a.alignment.horizontal == b.alignment.horizontal, f"{col}{fila}"
+            assert a.border.bottom.style == b.border.bottom.style == "thin"
+            assert (a.fill.fill_type, a.fill.fgColor.rgb if a.fill.fill_type else None) == \
+                   (b.fill.fill_type, b.fill.fgColor.rgb if b.fill.fill_type else None), f"{col}{fila}"
+    assert isinstance(ws["A2"].value, datetime)
+
+
+def test_nombres_nfd_y_nfc(entorno):
+    nfd = unicodedata.normalize("NFD", "Factura Ñandú Peña")
+    copiar("cfdi40_ingreso.xml", entorno["carpeta"], nfd + ".xml", con_pdf=False)
+    (entorno["carpeta"] / (unicodedata.normalize("NFC", "Factura Ñandú Peña") + ".pdf")).write_bytes(b"%PDF")
+    r = ejecutar(cargar_config(entorno["config"]))
+    assert r.nuevas == 1
+    wb = load_workbook(entorno["excel"])
+    assert wb["NOV-DIC"]["D2"].value == unicodedata.normalize("NFC", "Factura Ñandú Peña")
+    assert "Advertencias" not in wb.sheetnames  # el PDF sí se encontró
+
+
+def test_excel_abierto(entorno):
+    copiar("cfdi40_ingreso.xml", entorno["carpeta"])
+    cfg = cargar_config(entorno["config"])
+    entorno["excel"].parent.mkdir(parents=True)
+    bloqueo = entorno["excel"].with_name("~$" + entorno["excel"].name)
+    bloqueo.write_bytes(b"lock")
+    with pytest.raises(ExcelBloqueadoError, match="ABIERTO"):
+        ejecutar(cfg)
+    assert main(["--config", str(entorno["config"]), "--no-abrir"]) == 3
+    bloqueo.unlink()
+    assert main(["--config", str(entorno["config"]), "--no-abrir"]) == 0
+    assert list((entorno["raiz"] / "logs").glob("facturas_*.log"))
+
+
+def test_uuid_en_columna_oculta_y_control(entorno):
+    copiar("cfdi40_ingreso.xml", entorno["carpeta"])
+    ejecutar(cargar_config(entorno["config"]))
+    wb = load_workbook(entorno["excel"])
+    assert wb["NOV-DIC"].cell(2, COL_UUID).value == "11111111-1111-4111-8111-111111111111"
+    assert wb["_control"]["A2"].value == "11111111-1111-4111-8111-111111111111"
+
+
+def test_config_rfc_invalido(entorno, capsys):
+    texto = entorno["config"].read_text(encoding="utf-8").replace("LONE800101AB1", "CAMBIAME")
+    entorno["config"].write_text(texto, encoding="utf-8")
+    assert main(["--config", str(entorno["config"])]) == 2
+    assert "RFC" in capsys.readouterr().out

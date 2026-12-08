@@ -1,0 +1,21 @@
+# Configuración local y datos reales (nunca al repositorio)
+config.ini
+facturas/
+registros/
+backups/
+logs/
+*.xlsx
+!excel-example-registro-gastos.xlsx
+~$*
+
+# Python
+venv/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# macOS
+.DS_Store
+._*
+__MACOSX/

@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<cfdi:Comprobante xmlns:cfdi="http://www.sat.gob.mx/cfd/4" Version="4.0" Fecha="2026-11-01T00:00:00"
+  <cfdi:Emisor Rfc="AAA010101AAA"

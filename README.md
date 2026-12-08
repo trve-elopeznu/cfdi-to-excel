@@ -1,0 +1,126 @@
+# cfdi-to-excel
+
+Herramienta de línea de comandos (Python 3.9+, macOS) que lee facturas CFDI 3.3/4.0 en XML
+y genera o actualiza un Excel de registro con el mismo formato que `excel-example-registro-gastos.xlsx`.
+La guía para la persona usuaria está en [GUIA_USUARIO.md](GUIA_USUARIO.md).
+
+## Arquitectura
+
+```
+src/cfdi_excel/
+├─ config.py        lee y valida config.ini (rutas con ~, espacios, acentos; RFC; marcadores {anio}/{bimestre})
+├─ scanner.py       búsqueda recursiva de XML/PDF, ignora basura de macOS, empareja nombres NFC + casefold
+├─ parser.py        CFDI → Factura (ElementTree, Decimal); contraparte según RFC propio
+├─ excel_writer.py  LibroRegistro: hojas por bimestre, inserción ordenada, UUID oculto, Advertencias, respaldo
+├─ periodos.py      bimestres
+└─ main.py          orquestación, logging, resumen y códigos de salida
+```
+
+Flujo: `escanear` → `parse_cfdi` → `asignar_contraparte` → agrupar por Excel destino →
+verificar que **ningún** Excel esté abierto → insertar filas nuevas → advertencias → respaldo → guardado atómico.
+
+### Reglas de negocio
+
+| Tema | Decisión |
+|---|---|
+| Columnas | `Fecha, Razon Social, RFC, Concepto, Subtotal, IVA, TOTAL` (como el ejemplo). Columna **H = UUID oculta**. |
+| Formatos | Fecha `d-mmm-yy`, importes contables con etiqueta `"MXN"` (mismo formato contable del ejemplo, que usaba "PLN"). Ambos configurables en `[formato]`. |
+| Hoja | `hoja = auto` → bimestre por fecha de emisión (`NOV-DIC`). |
+| Concepto | Nombre del XML sin extensión y sin el sufijo ` XML` (`Diurex Emplaye NOV XML.xml` → `Diurex Emplaye NOV`). |
+| Contraparte | RFC propio = Emisor → Receptor; = Receptor → Emisor; ninguno → Emisor + advertencia. |
+| IVA | Suma de `Impuestos/Traslados/Traslado[@Impuesto="002"]/@Importe` **a nivel comprobante**. Exento/sin impuestos = 0. IEPS y retenciones no cuentan. |
+| Tipo I | Normal. |
+| Tipo E | Se registra con Subtotal/IVA/Total **negativos** + advertencia "Nota de crédito". |
+| Tipo P / T | **Se omiten** (no son gasto/ingreso; el P duplicaría la factura PPD) y se anotan en Advertencias. |
+| Tipo N | Se registra como ingreso con advertencia. |
+| Moneda ≠ MXN | Importes originales sin convertir + advertencia con moneda y TipoCambio (no se añaden columnas para no romper el formato). |
+| Sin timbre | Clave `SIN-UUID-<sha256>` del archivo + advertencia. |
+| Duplicados | UUID ya presente en `_control` o en la columna H de cualquier hoja → no se agrega. |
+| Trabajo manual | Nunca se reescriben filas existentes. Las nuevas se **insertan** en su posición por fecha; columnas extra (I, J…) viajan con su fila. |
+
+Limitaciones conocidas de `openpyxl` al reescribir el libro: las fórmulas no se ajustan al insertar filas
+(usar `=SUMA(E:E)` en vez de rangos fijos), y gráficos/imágenes insertados en el Excel se pierden.
+
+### Códigos de salida
+`0` ok · `1` error inesperado · `2` configuración o carpeta · `3` Excel abierto · `4` Excel ilegible.
+
+## Desarrollo
+
+```bash
+make instalar     # venv/ + requirements.txt + requirements-dev.txt
+make test         # pytest
+make ejecutar     # procesa con config.ini (sin abrir Excel)
+make limpiar
+```
+
+`scripts/comun.sh` contiene la lógica común (búsqueda de Python 3.9+ priorizando Homebrew/python.org,
+creación del venv, reinstalación de dependencias solo si cambia el hash de los requirements).
+
+Las pruebas (`tests/`) usan XML anonimizados en `tests/fixtures/`: 4.0, 3.3 con retenciones, egreso,
+sin IVA (exento y tasa 0), USD con IEPS, pago, malformado y no-CFDI. Los nombres NFD se crean en tiempo de prueba.
+`test_formato_identico_al_ejemplo` compara celda a celda contra el Excel de ejemplo.
+
+## Publicar una versión
+
+1. Actualiza `VERSION` y añade la sección en `CHANGELOG.md` (la primera sección `## ` se muestra en `actualizar.command`).
+2. `make test`
+3. ```bash
+   git add -A && git commit -m "Versión X.Y.Z"
+   git tag -a vX.Y.Z -m "Versión X.Y.Z"
+   git push && git push --tags
+   ```
+4. Los usuarios hacen doble clic en `actualizar.command` (fast-forward; nunca descarta cambios locales).
+
+Si agregas un `.command` nuevo: `git update-index --chmod=+x nuevo.command`.
+
+## Instalación en la Mac remota (copiar y pegar en Terminal)
+
+```bash
+# 1) Herramientas de Apple (incluyen git y make). Acepta la ventana y espera a que termine.
+xcode-select --install
+
+# 2) Homebrew (pedirá la contraseña de la Mac)
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+# Solo Apple Silicon (M1/M2/M3/M4):
+if [ "$(uname -m)" = "arm64" ]; then
+  echo 'eval "$(/opt/homebrew/bin/brew shellenv)"' >> ~/.zprofile
+  eval "$(/opt/homebrew/bin/brew shellenv)"
+fi
+
+# 3) Python
+brew install python
+
+# 4) Descargar la herramienta
+git clone https://github.com/USUARIO/cfdi-to-excel.git ~/Documents/herramienta-facturas
+cd ~/Documents/herramienta-facturas
+
+# 5) Configuración
+cp config.example.ini config.ini
+open -e config.ini
+
+# 6) Instalar entorno y probar
+./instalar.command
+```
+
+### Repositorio privado
+
+**Opción A, token (la más simple):**
+1. En GitHub: foto de perfil → *Settings* → *Developer settings* → *Personal access tokens* →
+   *Fine-grained tokens* → *Generate new token*.
+2. *Repository access*: solo `cfdi-to-excel`; *Permissions* → *Contents*: **Read-only**. Fecha de expiración: 1 año.
+3. Copia el token. En el `git clone`, cuando pida *Username* escribe tu usuario y en *Password* pega el token.
+   macOS lo guarda en el Llavero (`osxkeychain`), así `actualizar.command` no lo vuelve a pedir.
+
+**Opción B, llave SSH:**
+```bash
+ssh-keygen -t ed25519 -C "mac-facturas" -f ~/.ssh/id_ed25519 -N ""
+pbcopy < ~/.ssh/id_ed25519.pub     # copia la llave pública
+```
+En GitHub → repositorio → *Settings* → *Deploy keys* → *Add deploy key* (solo lectura), pega y guarda.
+Clona con `git clone git@github.com:USUARIO/cfdi-to-excel.git ~/Documents/herramienta-facturas`.
+
+### Permiso de ejecución
+Los `.command` están versionados con `+x`. Si al clonar no abren:
+```bash
+cd ~/Documents/herramienta-facturas && chmod +x *.command scripts/*.sh
+```
