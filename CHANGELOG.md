@@ -9,6 +9,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
   Formato de fecha, moneda "MXN", hoja por mes, `backups/` y `logs/` son fijos; las opciones antiguas se ignoran.
 - Un XML sin Timbre Fiscal (UUID) ahora se reporta como error, porque no es una factura válida.
 - `GUIA_USUARIO.md` reescrita como guía rápida de una página: 4 pasos por mes, tabla de advertencias y qué hacer si algo falla.
+- Pruebas de GitHub solo en macOS (Python de Apple 3.9 y de Homebrew); el clonado ahora funciona con el repositorio SHA-256.
 ### Eliminado
 - `make nueva-version`, `make config`, `make version` y `AGENTS/checklist-pr.md` (la checklist vive en la plantilla del PR).
 
