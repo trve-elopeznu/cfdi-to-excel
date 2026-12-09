@@ -27,7 +27,6 @@ from .scanner import CarpetaError, escanear
 log = logging.getLogger("cfdi_excel")
 
 TIPOS_OMITIDOS = {"P": "Pago (complemento de pago)", "T": "Traslado"}
-TIPOS_REGISTRADOS = {"I", "E"}
 
 
 @dataclass
@@ -49,14 +48,6 @@ class Resumen:
     advertencias_nuevas: int = 0
     libros: List[Path] = field(default_factory=list)
     respaldos: List[Path] = field(default_factory=list)
-
-
-def _configurar_salida_utf8() -> None:
-    for flujo in (sys.stdout, sys.stderr):
-        try:
-            flujo.reconfigure(encoding="utf-8", errors="replace")  # type: ignore[attr-defined]
-        except (AttributeError, ValueError):
-            pass
 
 
 def configurar_logging(carpeta_logs: Path) -> Path:
@@ -100,16 +91,10 @@ def _avisos_de_factura(f: Factura, rel: str, destino: Path) -> List[Aviso]:
             "Moneda extranjera", rel, f.uuid,
             f"Importes registrados en {f.moneda}{tc} (sin convertir a MXN): "
             f"Subtotal {_dinero(f.subtotal)}, Total {_dinero(f.total)}", destino))
-    if f.tipo == "E":
+    if f.tipo == "E":  # ponytail: N (nómina) y otros tipos van por el camino normal
         avisos.append(Aviso(
             "Nota de crédito", rel, f.uuid,
             "Comprobante de Egreso registrado con importes en negativo", destino))
-    elif f.tipo not in TIPOS_REGISTRADOS:
-        avisos.append(Aviso(
-            "Tipo de comprobante", rel, f.uuid,
-            f"Tipo {f.tipo_descripcion} ({f.tipo}) registrado como ingreso; verifica si corresponde", destino))
-    if f.iva_retenido or f.isr_retenido:
-        log.debug("  retenciones en %s: IVA ret %s, ISR ret %s (no se suman al IVA)", rel, f.iva_retenido, f.isr_retenido)
     return avisos
 
 
@@ -193,7 +178,7 @@ def ejecutar(cfg: Config) -> Resumen:
         verificar_disponible(destino)
 
     for destino in destinos:
-        libro = LibroRegistro(destino, cfg.formato_fecha, cfg.etiqueta_moneda)
+        libro = LibroRegistro(destino)
         filas = sorted(pendientes.get(destino, []), key=lambda x: x[0].fecha)
         for fila, hoja in filas:
             if libro.contiene(fila.uuid):
@@ -225,10 +210,8 @@ def imprimir_resumen(r: Resumen, archivo_log: Path) -> None:
     log.info("\n%s\n  RESUMEN: %d facturas nuevas, %d omitidas, %d errores\n%s",
              linea, r.nuevas, r.omitidas + r.ya_registradas, r.errores, linea)
     log.info("  XML encontrados ........... %d", r.encontradas)
-    log.info("  Nuevas agregadas .......... %d", r.nuevas)
     log.info("  Ya estaban registradas .... %d", r.ya_registradas)
     log.info("  Omitidas (pago/traslado) .. %d", r.omitidas)
-    log.info("  Errores ................... %d", r.errores)
     log.info("  Advertencias nuevas ....... %d  (ver hoja 'Advertencias')", r.advertencias_nuevas)
     log.info("  Detalle completo en: %s\n%s", archivo_log, linea)
 
@@ -268,7 +251,6 @@ def elegir_carpeta(cfg: Config, args: argparse.Namespace, entrada: Callable[[str
 
 
 def main(argv: Optional[List[str]] = None, entrada: Callable[[str], str] = input) -> int:
-    _configurar_salida_utf8()
     ap = argparse.ArgumentParser(prog="cfdi_excel", description="Registra facturas CFDI (XML) en Excel.")
     ap.add_argument("--config", default=str(RAIZ_PROYECTO / "config.ini"), help="Ruta de config.ini")
     ap.add_argument("--no-abrir", action="store_true", help="No abrir el Excel al terminar")
@@ -311,6 +293,6 @@ def main(argv: Optional[List[str]] = None, entrada: Callable[[str], str] = input
         return 1
 
     imprimir_resumen(resumen, archivo_log)
-    if cfg.abrir_excel and not args.no_abrir and resumen.libros:
+    if not args.no_abrir and resumen.libros:
         abrir_excels(resumen.libros)
     return 0

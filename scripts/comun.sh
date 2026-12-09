@@ -52,12 +52,10 @@ buscar_python() {
   return 1
 }
 
-_hash() { cat "$@" 2>/dev/null | shasum -a 256 | awk '{print $1}'; }
-
 # Crea venv/ si no existe (o si se rompió tras actualizar Python) e instala
-# dependencias solo cuando cambian los archivos de requisitos indicados.
+# dependencias solo cuando cambia el archivo de requisitos.
 preparar_entorno() {
-  local requisitos=("${@:-requirements.txt}") py actual guardado marca
+  local req="${1:-requirements.txt}" py actual marca
   if [ ! -x "$VENV_PY" ] || ! python_ok "$VENV_PY"; then
     if ! py="$(buscar_python)"; then
       echo "❌ No se encontró Python 3.9 o superior."
@@ -68,21 +66,17 @@ preparar_entorno() {
     rm -rf "$VENV_DIR"
     "$py" -m venv "$VENV_DIR" || { echo "❌ No se pudo crear el entorno virtual."; return 1; }
   fi
-  marca="$VENV_DIR/.requisitos-$(echo "${requisitos[*]}" | tr ' /' '__').sha256"
-  actual="$(_hash "${requisitos[@]}")"
-  guardado="$(cat "$marca" 2>/dev/null)"
-  if [ "$actual" != "$guardado" ]; then
-    echo "Instalando dependencias (${requisitos[*]})..."
+  marca="$VENV_DIR/.${req%.txt}.sha256"
+  actual="$(cat requirements*.txt | shasum -a 256 | awk '{print $1}')"
+  if [ "$actual" != "$(cat "$marca" 2>/dev/null)" ]; then
+    echo "Instalando dependencias ($req)..."
     "$VENV_PY" -m pip install --disable-pip-version-check -q --upgrade pip >/dev/null 2>&1
-    local args=()
-    for r in "${requisitos[@]}"; do args+=(-r "$r"); done
-    if ! "$VENV_PY" -m pip install --disable-pip-version-check -q "${args[@]}"; then
+    if ! "$VENV_PY" -m pip install --disable-pip-version-check -q -r "$req"; then
       echo "❌ No se pudieron instalar las dependencias. ¿Hay conexión a internet?"
       return 1
     fi
     echo "$actual" > "$marca"
   fi
-  return 0
 }
 
 ejecutar_python() {

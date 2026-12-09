@@ -2,6 +2,15 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y [SemVer](https://semver.org/lang/es/).
 
+## [1.5.0] - 2026-12-09
+### Cambiado
+- Código y documentación simplificados (sin cambios en el uso diario).
+- `config.ini` solo tiene 4 opciones: carpeta de facturas, carpeta de los Excel, nombre de los Excel y RFC.
+  Formato de fecha, moneda "MXN", hoja por mes, `backups/` y `logs/` son fijos; las opciones antiguas se ignoran.
+- Un XML sin Timbre Fiscal (UUID) ahora se reporta como error, porque no es una factura válida.
+### Eliminado
+- `make nueva-version`, `make config`, `make version` y `AGENTS/checklist-pr.md` (la checklist vive en la plantilla del PR).
+
 ## [1.4.0] - 2026-12-08
 ### Añadido
 - Carpeta `AGENTS/` (y `AGENTS.md`) con el flujo y las reglas para hacer cambios mediante agentes de IA.

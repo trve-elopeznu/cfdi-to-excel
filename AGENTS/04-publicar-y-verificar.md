@@ -38,7 +38,7 @@ Si la versión exige una acción adicional (MAJOR), explica los pasos exactos y 
 git switch main && git pull --ff-only
 git switch -c fix/revertir-X.Y.Z
 git revert <commit_del_merge>             # en un merge commit: git revert -m 1 <commit>
-make nueva-version V=X.Y.(Z+1)            # CHANGELOG: "Corregido: se revirtió …"
+# sube VERSION a X.Y.(Z+1); CHANGELOG: "Corregido: se revirtió …"
 make verificar
 # PR → merge → etiqueta, igual que siempre
 ```

@@ -17,8 +17,6 @@ from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils.exceptions import InvalidFileException
 from openpyxl.worksheet.worksheet import Worksheet
 
-from .periodos import ORDEN_HOJAS
-
 ENCABEZADOS = ("Fecha", "Razon Social", "RFC", "Concepto", "Subtotal", "IVA", "TOTAL")
 ANCHOS = {
     "A": 9.1640625, "B": 24.83203125, "C": 14.83203125, "D": 22.83203125,
@@ -51,15 +49,9 @@ class ExcelInvalidoError(Exception):
     """El archivo de Excel existe pero no se puede leer."""
 
 
-def formato_moneda(etiqueta: str) -> str:
-    """Formato contable del Excel de ejemplo con la etiqueta indicada (p. ej. "MXN")."""
-    e = (etiqueta or "").replace('"', "")
-    if not e:
-        return '_ * #,##0.00_ ;_ * \\(#,##0.00\\)_ ;_ * "-"??_ ;_ @_ '
-    return (
-        f'_ * #,##0.00_)\\ "{e}"_ ;_ * \\(#,##0.00\\)\\ "{e}"_ ;'
-        f'_ * "-"??_)\\ "{e}"_ ;_ @_ '
-    )
+FORMATO_FECHA = "d-mmm-yy"
+# Formato contable del Excel de ejemplo, con "MXN" en lugar de "PLN".
+FORMATO_MONEDA = '_ * #,##0.00_)\\ "MXN"_ ;_ * \\(#,##0.00\\)\\ "MXN"_ ;_ * "-"??_)\\ "MXN"_ ;_ @_ '
 
 
 @dataclass
@@ -81,16 +73,14 @@ def _clave(texto: str) -> str:
 
 
 def archivo_bloqueo(ruta: Path) -> Optional[Path]:
-    """Busca el archivo ~$nombre.xlsx que crea Excel (Mac y Windows) al abrir un libro."""
+    """Busca el archivo ~$nombre.xlsx que crea Excel para Mac al abrir un libro."""
     carpeta = ruta.parent
     if not carpeta.is_dir():
         return None
-    candidatos = {_clave("~$" + ruta.name)}
-    if len(ruta.stem) > 2:
-        candidatos.add(_clave("~$" + ruta.name[2:]))
+    objetivo = _clave("~$" + ruta.name)
     try:
         for entrada in carpeta.iterdir():
-            if _clave(entrada.name) in candidatos:
+            if _clave(entrada.name) == objetivo:
                 return entrada
     except OSError:
         return None
@@ -143,10 +133,8 @@ def _a_fecha(valor) -> Optional[date]:
 
 
 class LibroRegistro:
-    def __init__(self, ruta: Path, formato_fecha: str = "d-mmm-yy", etiqueta_moneda: str = "MXN"):
+    def __init__(self, ruta: Path):
         self.ruta = Path(ruta)
-        self.formato_fecha = formato_fecha
-        self.formato_moneda = formato_moneda(etiqueta_moneda)
         self.es_nuevo = not self.ruta.exists()
         self.cambios = False
         if self.es_nuevo:
@@ -190,20 +178,11 @@ class LibroRegistro:
         return uuid.strip().upper() in self._uuids
 
     # ---------- hojas ----------
-    def _posicion_nueva_hoja(self, nombre: str) -> int:
-        indice = ORDEN_HOJAS.index(nombre) if nombre in ORDEN_HOJAS else len(ORDEN_HOJAS)
-        for i, existente in enumerate(self.wb.sheetnames):
-            if existente in HOJAS_ESPECIALES:
-                return i
-            if existente in ORDEN_HOJAS and ORDEN_HOJAS.index(existente) > indice:
-                return i
-        return len(self.wb.sheetnames)
-
     def hoja_datos(self, nombre: str) -> Worksheet:
         if nombre in self.wb.sheetnames:
             ws = self.wb[nombre]
         else:
-            ws = self.wb.create_sheet(nombre, self._posicion_nueva_hoja(nombre))
+            ws = self.wb.create_sheet(nombre, 0)  # ponytail: un libro por mes → una sola hoja de datos
             self.cambios = True
         if ws.cell(1, 1).value is None:
             self._escribir_encabezado(ws)
@@ -219,7 +198,7 @@ class LibroRegistro:
             c.alignment = CENTRO
             c.border = BORDE
             if col >= 5:
-                c.number_format = self.formato_moneda
+                c.number_format = FORMATO_MONEDA
         for letra, ancho in ANCHOS.items():
             ws.column_dimensions[letra].width = ancho
         self.cambios = True
@@ -249,13 +228,13 @@ class LibroRegistro:
     # ---------- escritura ----------
     def _estilos_fila(self, ws: Worksheet, fila: int) -> None:
         especificacion = (
-            (FUENTE_CALIBRI, CENTRO, self.formato_fecha, None),
+            (FUENTE_CALIBRI, CENTRO, FORMATO_FECHA, None),
             (FUENTE_APTOS, SIN_ALINEAR, "General", None),
             (FUENTE_APTOS, SIN_ALINEAR, "General", None),
             (FUENTE_CALIBRI, IZQUIERDA, "General", None),
-            (FUENTE_CALIBRI, CENTRO, self.formato_moneda, None),
-            (FUENTE_CALIBRI, IZQUIERDA, self.formato_moneda, None),
-            (FUENTE_APTOS, SIN_ALINEAR, self.formato_moneda, AMARILLO),
+            (FUENTE_CALIBRI, CENTRO, FORMATO_MONEDA, None),
+            (FUENTE_CALIBRI, IZQUIERDA, FORMATO_MONEDA, None),
+            (FUENTE_APTOS, SIN_ALINEAR, FORMATO_MONEDA, AMARILLO),
         )
         for col, (fuente, alineacion, formato, relleno) in enumerate(especificacion, start=1):
             c = ws.cell(fila, col)

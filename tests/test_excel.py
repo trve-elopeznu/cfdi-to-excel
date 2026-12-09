@@ -159,8 +159,8 @@ def test_abre_todos_los_excel_modificados(entorno, monkeypatch):
     import cfdi_excel.main as m
     copiar("cfdi40_ingreso.xml", entorno["carpeta"])
     copiar("cfdi33_emitida_retenciones.xml", entorno["carpeta"])
-    texto = entorno["config"].read_text(encoding="utf-8").replace("abrir_excel_al_terminar = no", "abrir_excel_al_terminar = si")
-    entorno["config"].write_text(texto, encoding="utf-8")
+    from conftest import ABRIR_EXCELS_REAL
+    monkeypatch.setattr(m, "abrir_excels", ABRIR_EXCELS_REAL)
     llamadas = []
     monkeypatch.setattr(m.sys, "platform", "darwin")
     monkeypatch.setattr(m.subprocess, "run", lambda cmd, check=False: llamadas.append(cmd))

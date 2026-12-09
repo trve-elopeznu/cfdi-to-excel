@@ -38,8 +38,7 @@ def test_setup_interactivo_crea_config_y_procesa(tmp_path):
     assert cfg.nombre_excel == "Registro de gastos {anio}-{mes} {mes_nombre}.xlsx"
     assert cfg.carpeta_excel == destino
     assert cfg.ruta_excel(datetime(2026, 11, 3)) == destino / "Registro de gastos 2026-11 NOV.xlsx"
-    texto = config.read_text(encoding="utf-8")
-    assert "; Tu RFC" in texto and "etiqueta_moneda = MXN" in texto  # conserva comentarios y formato
+    assert "; Tu RFC" in config.read_text(encoding="utf-8")  # conserva los comentarios de la plantilla
 
     # Segunda vez: Enter conserva todo y procesa
     assert main(["--config", str(config), "--procesar", "si"], entrada=respuestas("", "", "")) == 0
@@ -51,11 +50,10 @@ def test_setup_no_interactivo(tmp_path):
     carpeta.mkdir()
     config = tmp_path / "config.ini"
     codigo = main(["--config", str(config), "--carpeta", str(carpeta), "--rfc", "LONE871117J96",
-                   "--carpeta-excel", str(tmp_path / "Destino"),
-                   "--nombre-excel", "Gastos {mes_completo} {anio}", "--procesar", "no"],
+                   "--carpeta-excel", str(tmp_path / "Destino"), "--procesar", "no"],
                   entrada=lambda _m: (_ for _ in ()).throw(AssertionError("no debe preguntar")))
     assert codigo == 0
-    assert cargar_config(config).ruta_excel(datetime(2026, 12, 1)) == tmp_path / "Destino" / "Gastos DICIEMBRE 2026.xlsx"
+    assert cargar_config(config).ruta_excel(datetime(2026, 12, 1)) == tmp_path / "Destino" / "Registro de gastos 2026-12 DIC.xlsx"
     assert main(["--config", str(config), "--carpeta", "/no/existe", "--rfc", "LONE871117J96",
                  "--procesar", "no"]) == 2
     assert Path(config).exists()

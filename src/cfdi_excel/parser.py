@@ -1,7 +1,6 @@
 """Lectura de CFDI 3.3 y 4.0 con xml.etree.ElementTree (montos con Decimal)."""
 from __future__ import annotations
 
-import hashlib
 import unicodedata
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
@@ -17,12 +16,9 @@ NS_POR_VERSION = {
     "4.0": "http://www.sat.gob.mx/cfd/4",
 }
 NS_TFD = "http://www.sat.gob.mx/TimbreFiscalDigital"
-IMPUESTO_ISR = "001"
 IMPUESTO_IVA = "002"
 CENTAVO = Decimal("0.01")
 CERO = Decimal("0.00")
-
-TIPOS = {"I": "Ingreso", "E": "Egreso", "T": "Traslado", "N": "Nómina", "P": "Pago"}
 
 
 class CfdiError(Exception):
@@ -35,17 +31,13 @@ class Factura:
     concepto: str
     version: str
     uuid: str
-    uuid_sintetico: bool
     fecha: datetime
     tipo: str
     moneda: str
     tipo_cambio: Optional[Decimal]
     subtotal: Decimal
-    descuento: Decimal
     iva: Decimal
     total: Decimal
-    iva_retenido: Decimal
-    isr_retenido: Decimal
     emisor_rfc: str
     emisor_nombre: str
     receptor_rfc: str
@@ -54,10 +46,6 @@ class Factura:
     contraparte_rfc: str = ""
     contraparte_nombre: str = ""
     avisos: List[str] = field(default_factory=list)
-
-    @property
-    def tipo_descripcion(self) -> str:
-        return TIPOS.get(self.tipo, self.tipo or "desconocido")
 
 
 def _nfc(texto: Optional[str]) -> str:
@@ -76,15 +64,10 @@ def _monto(valor: Optional[str], campo: str, requerido: bool = True) -> Decimal:
 
 
 def _fecha(valor: Optional[str]) -> datetime:
-    if not valor:
-        raise CfdiError("Falta el atributo Fecha")
-    texto = valor.strip()
-    for formato in ("%Y-%m-%dT%H:%M:%S", "%Y-%m-%dT%H:%M", "%Y-%m-%d"):
-        try:
-            return datetime.strptime(texto[: len("2000-01-01T00:00:00")], formato)
-        except ValueError:
-            continue
-    raise CfdiError(f"El atributo Fecha no tiene un formato válido: {valor!r}")
+    try:
+        return datetime.fromisoformat((valor or "").strip()[:19])
+    except ValueError as e:
+        raise CfdiError(f"El atributo Fecha no es válido: {valor!r}") from e
 
 
 def _detectar_version(raiz: ET.Element) -> tuple:
@@ -98,11 +81,6 @@ def _detectar_version(raiz: ET.Element) -> tuple:
     if esperado != ns:
         raise CfdiError(f"El namespace {ns} no corresponde a la versión {version}")
     return version, ns
-
-
-def _clave_sintetica(path: Path) -> str:
-    digest = hashlib.sha256(path.read_bytes()).hexdigest()[:32].upper()
-    return f"SIN-UUID-{digest}"
 
 
 def parse_cfdi(path: Path) -> Factura:
@@ -124,29 +102,18 @@ def parse_cfdi(path: Path) -> Factura:
         raise CfdiError("El CFDI no tiene Emisor o Receptor")
 
     iva = CERO
-    iva_retenido = CERO
-    isr_retenido = CERO
     impuestos = raiz.find(q("Impuestos"))  # solo nivel comprobante (hijo directo)
     if impuestos is not None:
         for traslado in impuestos.findall(f"{q('Traslados')}/{q('Traslado')}"):
             if traslado.get("Impuesto") == IMPUESTO_IVA:
                 # Exento no trae Importe; tasa 0% trae Importe 0
                 iva += _monto(traslado.get("Importe"), "Traslado@Importe", requerido=False)
-        for retencion in impuestos.findall(f"{q('Retenciones')}/{q('Retencion')}"):
-            importe = _monto(retencion.get("Importe"), "Retencion@Importe", requerido=False)
-            if retencion.get("Impuesto") == IMPUESTO_IVA:
-                iva_retenido += importe
-            elif retencion.get("Impuesto") == IMPUESTO_ISR:
-                isr_retenido += importe
 
     avisos: List[str] = []
     timbre = next(raiz.iter(f"{{{NS_TFD}}}TimbreFiscalDigital"), None)
     uuid = (timbre.get("UUID") or "").strip().upper() if timbre is not None else ""
-    uuid_sintetico = False
     if not uuid:
-        uuid = _clave_sintetica(path)
-        uuid_sintetico = True
-        avisos.append("El CFDI no tiene Timbre Fiscal (UUID); se usó una huella del archivo para evitar duplicados")
+        raise CfdiError("El CFDI no tiene Timbre Fiscal (UUID): no es una factura válida")
 
     tipo_cambio_txt = raiz.get("TipoCambio")
     tipo_cambio = None
@@ -161,17 +128,13 @@ def parse_cfdi(path: Path) -> Factura:
         concepto=_nfc(nombre_base(path.stem)),
         version=version,
         uuid=uuid,
-        uuid_sintetico=uuid_sintetico,
         fecha=_fecha(raiz.get("Fecha")),
         tipo=(raiz.get("TipoDeComprobante") or "").strip().upper(),
         moneda=(raiz.get("Moneda") or "MXN").strip().upper(),
         tipo_cambio=tipo_cambio,
         subtotal=_monto(raiz.get("SubTotal"), "SubTotal"),
-        descuento=_monto(raiz.get("Descuento"), "Descuento", requerido=False),
         iva=iva,
         total=_monto(raiz.get("Total"), "Total"),
-        iva_retenido=iva_retenido,
-        isr_retenido=isr_retenido,
         emisor_rfc=_nfc(emisor.get("Rfc")).upper(),
         emisor_nombre=_nfc(emisor.get("Nombre")),
         receptor_rfc=_nfc(receptor.get("Rfc")).upper(),
