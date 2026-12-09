@@ -51,7 +51,7 @@ Escribe el número nuevo en `VERSION` y agrega arriba en `CHANGELOG.md` la secci
 ## 6. Documentación
 | Si cambió… | Actualiza |
 |---|---|
-| Algo que la persona usuaria ve o hace | `GUIA_USUARIO.md` (pasos numerados, lenguaje simple) |
+| Algo que la persona usuaria ve o hace | `GUIA_USUARIO.md`: **máximo una página**, frases cortas, sin términos técnicos. Los detalles técnicos van en `README.md` o `AGENTS/05-soporte.md`. |
 | Arquitectura, reglas, comandos de desarrollo | `README.md` y `AGENTS/01-contexto.md` |
 | Opciones de configuración | `config.example.ini` |
 

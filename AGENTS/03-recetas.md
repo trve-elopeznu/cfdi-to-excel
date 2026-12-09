@@ -27,7 +27,7 @@ Cada receta indica los archivos a tocar y la prueba mínima. Después de cualqui
 ## D. Agregar una advertencia nueva
 1. `main.py`: `Aviso("Tipo corto", rel, uuid, "Detalle con la acción a tomar", destino)`.
    Las advertencias se deduplican por (tipo, archivo, detalle): no pongas fechas ni contadores en el detalle.
-2. `GUIA_USUARIO.md`: agrega una fila en "Qué corregir según la hoja Advertencias" y en "Qué significan los mensajes".
+2. `GUIA_USUARIO.md`: agrega una fila (una frase) en la tabla "La hoja Advertencias".
 
 ## E. Agregar o modificar un script `.command`
 1. Plantilla mínima:
