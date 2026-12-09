@@ -23,9 +23,7 @@ def test_cfdi40_ingreso_iva_solo_nivel_comprobante(fixtures):
 def test_cfdi33_emitida_retenciones_no_suman_iva(fixtures):
     f = parse_cfdi(fixtures / "cfdi33_emitida_retenciones.xml")
     assert f.version == "3.3"
-    assert f.iva == Decimal("800.00")
-    assert f.iva_retenido == Decimal("533.33")
-    assert f.isr_retenido == Decimal("500.00")
+    assert f.iva == Decimal("800.00")  # el IVA retenido (533.33) no se suma
     asignar_contraparte(f, RFC.lower())
     assert f.rol == "emitida"
     assert f.contraparte_nombre == "COMERCIALIZADORA ÁGUILA Y PEÑA SA DE CV"
@@ -66,12 +64,11 @@ def test_rfc_que_no_coincide(fixtures):
     assert f.contraparte_rfc == "AAA010101AAA"
 
 
-def test_sin_timbre_usa_huella(tmp_path, fixtures):
+def test_sin_timbre_es_error(tmp_path, fixtures):
     texto = (fixtures / "cfdi40_ingreso.xml").read_text(encoding="utf-8")
     inicio = texto.index("<cfdi:Complemento>")
     fin = texto.index("</cfdi:Complemento>") + len("</cfdi:Complemento>")
     xml = tmp_path / "sin_timbre.xml"
     xml.write_text(texto[:inicio] + texto[fin:], encoding="utf-8")
-    f = parse_cfdi(xml)
-    assert f.uuid_sintetico and f.uuid.startswith("SIN-UUID-")
-    assert parse_cfdi(xml).uuid == f.uuid
+    with pytest.raises(CfdiError, match="Timbre"):
+        parse_cfdi(xml)

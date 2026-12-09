@@ -45,16 +45,13 @@ git config core.fileMode true            # en la máquina de desarrollo: que Git
 **Criterio de salida:** `make test` pasa completo.
 
 ## 5. Versión y CHANGELOG
-```bash
-make nueva-version V=X.Y.Z
-```
-Edita la sección creada en `CHANGELOG.md`: reemplaza el `TODO` por viñetas **en lenguaje de la persona usuaria**
-(`### Añadido`, `### Cambiado`, `### Corregido`). La primera sección se muestra al actualizar.
+Escribe el número nuevo en `VERSION` y agrega arriba en `CHANGELOG.md` la sección `## [X.Y.Z] - AAAA-MM-DD` con viñetas
+**en lenguaje de la persona usuaria** (`### Añadido`, `### Cambiado`, `### Corregido`). La primera sección se muestra al actualizar.
 
 ## 6. Documentación
 | Si cambió… | Actualiza |
 |---|---|
-| Algo que la persona usuaria ve o hace | `GUIA_USUARIO.md` (pasos numerados, lenguaje simple) |
+| Algo que la persona usuaria ve o hace | `GUIA_USUARIO.md`: **máximo una página**, frases cortas, sin términos técnicos. Los detalles técnicos van en `README.md` o `AGENTS/05-soporte.md`. |
 | Arquitectura, reglas, comandos de desarrollo | `README.md` y `AGENTS/01-contexto.md` |
 | Opciones de configuración | `config.example.ini` |
 
@@ -76,7 +73,7 @@ gh pr create --fill   # completa la plantilla (.github/pull_request_template.md)
 - Espera el CI (**Pruebas**: pytest en macOS y en Python 3.9; **VERSION, CHANGELOG y permisos**).
 - Si falla, corrige en la misma rama y vuelve a hacer push.
 
-**Criterio de salida:** PR con CI en verde y checklist completa (ver `checklist-pr.md`).
+**Criterio de salida:** PR con CI en verde y la checklist de la plantilla del PR completa.
 
 ## 9. Merge
 - Lo aprueba la persona responsable del repositorio (el agente no hace merge sin autorización explícita).

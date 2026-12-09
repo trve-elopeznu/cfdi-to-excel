@@ -3,7 +3,7 @@
 ## Qué es
 CLI en Python 3.9+ que lee facturas CFDI 3.3/4.0 (XML) y registra cada una en un Excel mensual
 (`Registro de gastos 2026-11 NOV.xlsx`) con el formato exacto de `excel-example-registro-gastos.xlsx`,
-con la etiqueta "MXN" en lugar de "PLN".
+con la etiqueta "MXN" en lugar de "PLN" (formatos fijos en `excel_writer.py`).
 
 ## Quién la usa
 Una persona **no técnica** con una **Mac**. Solo usa doble clic en:
@@ -24,9 +24,9 @@ Todo mensaje que vea la persona usuaria debe estar **en español, en lenguaje si
 | `src/cfdi_excel/excel_writer.py` | `LibroRegistro`: estilos del ejemplo, inserción ordenada por fecha, UUID oculto (col. H), `_control`, `Advertencias`, respaldo y guardado atómico. |
 | `src/cfdi_excel/main.py` | Orquestación, logging, elección de carpeta, resumen, apertura de los Excel, códigos de salida. |
 | `src/cfdi_excel/setup.py` | Asistente de `make setup` / `configurar.command`. |
-| `src/cfdi_excel/periodos.py` | Meses, bimestres y marcadores de nombre (`{anio} {mes} {mes_nombre} {mes_completo} {bimestre}`). |
+| `src/cfdi_excel/periodos.py` | Abreviaturas de mes y marcadores del nombre del Excel (`{anio} {mes} {mes_nombre}`). |
 | `scripts/comun.sh` | Funciones bash compartidas: busca Python, crea `venv/`, reinstala dependencias si cambia su hash. |
-| `scripts/nueva_version.sh` / `verificar_version.sh` | Usados por `make nueva-version` / `make verificar` y por el CI. |
+| `scripts/verificar_version.sh` | Usado por `make verificar` y por el CI. |
 | `tests/` | pytest. `conftest.py` crea un entorno temporal; `fixtures/` contiene XML anonimizados. |
 
 ## Reglas que NO se pueden romper
@@ -58,7 +58,8 @@ Todo mensaje que vea la persona usuaria debe estar **en español, en lenguaje si
 | Tipo I | Se registra normal. |
 | Tipo E | Importes en negativo + advertencia "Nota de crédito". |
 | Tipo P / T | Se omiten + advertencia "Omitida". |
-| Tipo N | Se registra + advertencia. |
+| Tipo N y otros | Se registran normal. |
+| Sin timbre (UUID) | Error: no es una factura válida. |
 | Moneda ≠ MXN | Importes originales sin convertir + advertencia. |
 | RFC propio no coincide | Contraparte = emisor + advertencia. |
 | Concepto | Nombre del XML sin extensión y sin el sufijo " XML". |

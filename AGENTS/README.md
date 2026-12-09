@@ -11,7 +11,7 @@ el cambio en su Mac con `actualizar.command`.
 | [03-recetas.md](03-recetas.md) | Pasos concretos para cambios típicos (opción de config, columna, tipo de CFDI, `.command`, dependencia, bug). |
 | [04-publicar-y-verificar.md](04-publicar-y-verificar.md) | Después del merge: etiqueta, comprobación de que la actualización llega a la persona usuaria y cómo revertir. |
 | [05-soporte.md](05-soporte.md) | Cuando la persona usuaria reporta un problema: diagnóstico con logs y códigos de salida. |
-| [checklist-pr.md](checklist-pr.md) | Lista final que el agente debe cumplir antes de pedir el merge. |
+| [`.github/pull_request_template.md`](../.github/pull_request_template.md) | Checklist que el PR debe cumplir antes del merge. |
 
 ## Resumen en 10 pasos
 
@@ -20,7 +20,7 @@ el cambio en su Mac con `actualizar.command`.
 3. Escribir primero la prueba en `tests/` (con XML anonimizado en `tests/fixtures/` si hace falta).
 4. Implementar el cambio respetando las reglas de `01-contexto.md`.
 5. `make test` hasta que todo pase.
-6. `make nueva-version V=X.Y.Z` y reemplazar el `TODO` del `CHANGELOG.md` con texto para la persona usuaria.
+6. Subir `VERSION` y agregar arriba en `CHANGELOG.md` la sección `## [X.Y.Z] - fecha` escrita para la persona usuaria.
 7. Actualizar `GUIA_USUARIO.md`, `README.md` y `config.example.ini` si aplica.
 8. `make verificar` (pruebas + versión + CHANGELOG + permisos).
 9. Commit, `git push -u origin <rama>`, `gh pr create` usando la plantilla. Esperar a que el CI esté en verde.

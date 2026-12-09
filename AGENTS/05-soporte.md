@@ -3,7 +3,7 @@
 ## Información que hay que pedir
 1. Una captura de la ventana negra con el mensaje.
 2. El log más reciente: `~/Documents/herramienta-facturas/logs/facturas_AAAA-MM-DD.log`.
-3. La versión: archivo `VERSION`, o `make version`.
+3. La versión: archivo `VERSION`.
 4. Si falla una factura concreta: el XML, **anonimizado** antes de agregarlo a `tests/fixtures/`.
 
 > El log y los XML contienen RFC y nombres reales: **no los subas a Git** ni los pegues en issues públicos.

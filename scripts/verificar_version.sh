@@ -30,7 +30,7 @@ if [ -n "$base" ]; then
   if [ -n "$relevantes" ]; then
     if [ "$version" = "$version_base" ] || \
        [ "$(printf '%s\n%s\n' "$version_base" "$version" | sort -V | tail -1)" != "$version" ]; then
-      falla "Cambió código/scripts pero VERSION ($version) no es mayor que la de $base ($version_base). Usa: make nueva-version V=X.Y.Z"
+      falla "Cambió código/scripts pero VERSION ($version) no es mayor que la de $base ($version_base). Sube el número en VERSION"
     fi
   fi
 fi

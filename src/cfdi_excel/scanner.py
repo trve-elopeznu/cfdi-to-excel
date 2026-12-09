@@ -8,7 +8,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
-NOMBRES_BASURA = {".ds_store", "thumbs.db", "desktop.ini", ".localized"}
+NOMBRES_BASURA = {".ds_store", ".localized"}
 CARPETAS_IGNORADAS = {"__macosx"}
 
 

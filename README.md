@@ -25,20 +25,20 @@ verificar que **ningún** Excel esté abierto → insertar filas nuevas → adve
 | Tema | Decisión |
 |---|---|
 | Columnas | `Fecha, Razon Social, RFC, Concepto, Subtotal, IVA, TOTAL` (como el ejemplo). Columna **H = UUID oculta**. |
-| Formatos | Fecha `d-mmm-yy`, importes contables con etiqueta `"MXN"` (mismo formato contable del ejemplo, que usaba "PLN"). Ambos configurables en `[formato]`. |
+| Formatos | Fijos: fecha `d-mmm-yy`, importes contables con etiqueta `"MXN"` (formato del ejemplo, que usaba "PLN"). |
 | Carpetas | `carpeta_facturas` = **origen** (XML/PDF, recursivo); `ejecutar.command` la **pregunta en cada corrida** (`--preguntar-carpeta`, Enter = última usada, se guarda en config.ini). `make ejecutar CARPETA=...` / `--carpeta` la fija sin preguntar. `carpeta_excel` = **destino** fijo de los Excel (p. ej. `…/SAT Lalo/2026/Gastos_Facturados`). |
 | Excel | **Uno por mes** según la fecha de emisión: `Registro de gastos 2026-11 NOV.xlsx` (`nombre_excel`). Si en una corrida hay facturas de 2 meses se crean/actualizan 2 libros. |
-| Apertura | Al terminar se abren **a la vez** todos los Excel creados o modificados (`abrir_excel_al_terminar`). Si no hubo cambios no se abre ninguno. |
-| Hoja | `hoja = auto` → abreviatura del mes (`NOV`). |
+| Apertura | Al terminar se abren **a la vez** todos los Excel creados o modificados Si no hubo cambios no se abre ninguno. |
+| Hoja | Abreviatura del mes (`NOV`). |
 | Concepto | Nombre del XML sin extensión y sin el sufijo ` XML` (`Diurex Emplaye NOV XML.xml` → `Diurex Emplaye NOV`). |
 | Contraparte | RFC propio = Emisor → Receptor; = Receptor → Emisor; ninguno → Emisor + advertencia. |
 | IVA | Suma de `Impuestos/Traslados/Traslado[@Impuesto="002"]/@Importe` **a nivel comprobante**. Exento/sin impuestos = 0. IEPS y retenciones no cuentan. |
 | Tipo I | Normal. |
 | Tipo E | Se registra con Subtotal/IVA/Total **negativos** + advertencia "Nota de crédito". |
 | Tipo P / T | **Se omiten** (no son gasto/ingreso; el P duplicaría la factura PPD) y se anotan en Advertencias. |
-| Tipo N | Se registra como ingreso con advertencia. |
+| Tipo N y otros | Se registran normal. |
 | Moneda ≠ MXN | Importes originales sin convertir + advertencia con moneda y TipoCambio (no se añaden columnas para no romper el formato). |
-| Sin timbre | Clave `SIN-UUID-<sha256>` del archivo + advertencia. |
+| Sin timbre | Error (no es una factura válida); se anota en Advertencias. |
 | Duplicados | UUID ya presente en `_control` o en la columna H de cualquier hoja → no se agrega. |
 | Trabajo manual | Nunca se reescriben filas existentes. Las nuevas se **insertan** en su posición por fecha; columnas extra (I, J…) viajan con su fila. |
 
@@ -56,7 +56,6 @@ make setup CARPETA="~/Dropbox/SAT Lalo/2026/Facturas NOV - DIC" CARPETA_EXCEL="~
 make instalar     # venv/ + requirements.txt + requirements-dev.txt
 make test         # pytest
 make ejecutar     # procesa con config.ini (sin abrir Excel)
-make nueva-version V=X.Y.Z   # sube VERSION y crea la sección del CHANGELOG
 make verificar    # pruebas + comprobaciones de versión para el PR
 make limpiar
 ```
@@ -68,62 +67,13 @@ Las pruebas (`tests/`) usan XML anonimizados en `tests/fixtures/`: 4.0, 3.3 con 
 sin IVA (exento y tasa 0), USD con IEPS, pago, malformado y no-CFDI. Los nombres NFD se crean en tiempo de prueba.
 `test_formato_identico_al_ejemplo` compara celda a celda contra el Excel de ejemplo.
 
-## Publicar una versión (flujo con rama y PR)
+## Publicar una versión
 
-> Si el cambio lo hace un agente de IA, debe seguir [`AGENTS/`](AGENTS/README.md); es este mismo flujo con más detalle.
-
-### 1. En tu computadora
-```bash
-git switch main && git pull --ff-only
-git switch -c feat/mi-cambio              # feat/ fix/ docs/ chore/
-git config core.fileMode true             # solo en tu copia de desarrollo (setup lo pone en false)
-
-# … código + pruebas en tests/ …
-make test
-
-make nueva-version V=1.4.0                # sube VERSION y crea la sección en CHANGELOG.md
-# edita CHANGELOG.md: reemplaza el TODO con lo que verá la persona usuaria
-# actualiza GUIA_USUARIO.md / config.example.ini si aplica
-make verificar                            # pruebas + VERSION mayor que main + CHANGELOG sin TODO + .command ejecutables
-
-git add -A && git commit -m "Versión 1.4.0: descripción"
-git push -u origin feat/mi-cambio
-gh pr create --fill                       # usa .github/pull_request_template.md
-```
-
-### 2. En GitHub
-- El workflow **Pruebas** (`.github/workflows/pruebas.yml`) corre en cada PR:
-  - `make test` en **macOS (Python 3.12)** y en **Python 3.9** (versión mínima).
-  - `scripts/verificar_version.sh`: falla si cambió código y `VERSION` no subió, si el CHANGELOG tiene `TODO`
-    o si un `.command` perdió el permiso de ejecución.
-- Haz merge cuando todo esté en verde (Squash o Merge commit).
-- Recomendado: *Settings → Branches → Add rule* para `main`: **Require a pull request** y
-  **Require status checks to pass** (marca los checks de *Pruebas*). Así nadie publica sin pruebas.
-
-### 3. Después del merge
-```bash
-git switch main && git pull --ff-only
-git tag -a v$(cat VERSION) -m "Versión $(cat VERSION)" && git push --tags
-```
-
-### 4. En la Mac de la persona usuaria
-Doble clic en **`actualizar.command`**. Hace `git fetch` + `git merge --ff-only origin/main`, muestra
-`Actualizado: 1.3.0 → 1.4.0` y las novedades (primera sección del CHANGELOG), y reinstala dependencias solo si
-cambió `requirements.txt`. No toca `config.ini`, facturas, Excel, `backups/` ni `logs/`.
-
-### Reglas para que la actualización nunca falle
-
-| Regla | Por qué |
-|---|---|
-| **Nunca `git push --force` a `main`.** | La persona usuaria solo avanza (`--ff-only`); si se reescribe el historial, su actualización se detiene con "historial distinto". |
-| **Todo merge a `main` es una publicación.** | `actualizar.command` descarga lo último de `main`, no la última etiqueta. Por eso cada PR sube `VERSION`. |
-| **Opciones nuevas de `config.ini` con valor por defecto.** | Su `config.ini` no se actualiza con `git pull`. |
-| **`.command` nuevos con `git update-index --chmod=+x`.** | Si no, no abren con doble clic (`actualizar.command` hace `chmod +x` como respaldo). |
-| **Dependencias fijadas (`==`) y compatibles con Python 3.9.** | Se instalan solas en su `venv/` al detectar el cambio. |
-| **Para revertir, publica una versión nueva con `git revert`.** | Ver `AGENTS/04-publicar-y-verificar.md`. |
-
-Scripts para la persona usuaria: `instalar.command`, `ejecutar.command`, `configurar.command` (asistente de
-`make setup` con doble clic) y `actualizar.command`.
+Rama → PR → merge; la persona usuaria lo recibe con doble clic en **`actualizar.command`**
+(`git fetch` + `git merge --ff-only`, muestra `1.3.0 → 1.4.0` y las novedades del CHANGELOG).
+El paso a paso, las reglas (nunca `push --force` a `main`, cada merge sube `VERSION`…) y cómo revertir están en
+[`AGENTS/02-flujo-de-cambio.md`](AGENTS/02-flujo-de-cambio.md) y [`AGENTS/04-publicar-y-verificar.md`](AGENTS/04-publicar-y-verificar.md).
+El CI (`.github/workflows/pruebas.yml`) corre `make test` (macOS y Python 3.9) y `scripts/verificar_version.sh` en cada PR.
 
 ## Instalación en la Mac remota (copiar y pegar en Terminal)
 

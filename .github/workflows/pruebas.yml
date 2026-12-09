@@ -8,31 +8,27 @@ on:
 
 jobs:
   pruebas:
-    name: pytest (${{ matrix.os }}, Python ${{ matrix.python }})
-    runs-on: ${{ matrix.os }}
+    name: macOS (${{ matrix.nombre }})
+    runs-on: macos-latest
     strategy:
       fail-fast: false
       matrix:
         include:
-          - os: macos-latest
-            python: "3.12"
-          - os: ubuntu-latest
-            python: "3.9"   # versión mínima soportada
+          - nombre: Python de Apple 3.9 (mínimo)
+            python: /usr/bin/python3
+          - nombre: Python de Homebrew
+            python: /opt/homebrew/bin/python3
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: ${{ matrix.python }}
+      # ponytail: actions/checkout no soporta repos SHA-256; git clone detecta el formato solo.
+      - name: Clonar
+        run: |
+          git clone -q "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" .
+          git fetch -q origin "${{ github.ref }}"
+          git checkout -q FETCH_HEAD
       - name: make test
-        run: make test PYTHON="$(command -v python)"
-
-  version:
-    name: VERSION, CHANGELOG y permisos
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - name: Verificar versión
+        run: |
+          "${{ matrix.python }}" --version
+          make test PYTHON="${{ matrix.python }}"
+      - name: VERSION, CHANGELOG y permisos
+        if: github.event_name == 'pull_request' && matrix.python == '/usr/bin/python3'
         run: scripts/verificar_version.sh origin/${{ github.base_ref }}
