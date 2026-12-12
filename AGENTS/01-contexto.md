@@ -64,6 +64,7 @@ Todo mensaje que vea la persona usuaria debe estar **en español, en lenguaje si
 | Sin timbre (UUID) | Error: no es una factura válida. |
 | Moneda ≠ MXN | Importes originales sin convertir + advertencia. |
 | RFC propio no coincide | Contraparte = emisor + advertencia. |
+| ZIP en la carpeta | Se descomprime junto al ZIP (solo `.xml`/`.pdf`, solo el nombre del archivo, sin sobrescribir); el ZIP se conserva. |
 | Concepto | Nombre del XML sin extensión y sin el sufijo " XML". |
 | Hoja | Abreviatura del mes (`NOV`). Un Excel por mes en `carpeta_excel`. |
 

@@ -55,3 +55,38 @@ def test_empareja_nfd_con_nfc(tmp_path):
     assert len(resultado.pares) == 1
     assert resultado.pares[0].pdf is not None
     assert clave_nombre(nfd) == clave_nombre(nfc)
+
+
+def _zip(ruta, archivos):
+    import zipfile
+    with zipfile.ZipFile(ruta, "w") as zf:
+        for nombre, contenido in archivos.items():
+            zf.writestr(nombre, contenido)
+
+
+def test_zip_se_descomprime_en_su_carpeta(tmp_path, fixtures):
+    xml = (fixtures / "cfdi40_ingreso.xml").read_bytes()
+    _zip(tmp_path / "Descarga SAT.ZIP", {
+        "facturas/Gas NOV.xml": xml,
+        "facturas/Gas NOV.pdf": b"%PDF",
+        "../../fuera.xml": xml,                      # ruta peligrosa: se queda en la carpeta
+        "__MACOSX/facturas/._Gas NOV.xml": b"x",     # basura de macOS
+        "notas.txt": b"x",                           # no es xml/pdf
+    })
+    r = escanear(tmp_path)
+    assert r.extraidos == 3
+    assert len(r.pares) == len({p.xml for p in r.pares}) == 2  # cada XML una sola vez
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["Descarga SAT.ZIP", "Gas NOV.pdf", "Gas NOV.xml", "fuera.xml"]
+    assert {p.xml.name: p.pdf is not None for p in r.pares} == {"Gas NOV.xml": True, "fuera.xml": False}
+
+    (tmp_path / "Gas NOV.pdf").write_bytes(b"%PDF editado")
+    assert escanear(tmp_path).extraidos == 0            # segunda vez: no sobrescribe
+    assert (tmp_path / "Gas NOV.pdf").read_bytes() == b"%PDF editado"
+
+
+def test_zip_danado_no_detiene(tmp_path):
+    copiar("cfdi40_ingreso.xml", tmp_path)
+    (tmp_path / "roto.zip").write_bytes(b"no es un zip")
+    r = escanear(tmp_path)
+    assert len(r.pares) == 1
+    assert [p.name for p, _ in r.zips_con_error] == ["roto.zip"]

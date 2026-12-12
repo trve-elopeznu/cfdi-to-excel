@@ -18,8 +18,9 @@ git clone https://github.com/trve-elopeznu/cfdi-to-excel.git ~/Documents/herrami
 ## Cada mes
 
 **1. Guarda tus facturas**
-Pon el **XML** y el **PDF** de cada factura en una carpeta del mes, por ejemplo `Facturas NOV`.
-Los dos archivos deben llamarse igual: `Gasolina 16 NOV.xml` y `Gasolina 16 NOV.pdf`.
+Pon tus facturas en una carpeta del mes, por ejemplo `Facturas NOV`:
+- **Lo más fácil:** deja ahí el **ZIP** que descargas del SAT. No hace falta descomprimirlo ni buscar los PDF.
+- O guarda el **XML** y el **PDF** de cada factura con el mismo nombre: `Gasolina 16 NOV.xml` y `Gasolina 16 NOV.pdf`.
 
 **2. Cierra Excel**
 
@@ -42,7 +43,7 @@ y guarda con **Cmd + S**. Presiona **Enter** para cerrar la ventana negra.
 |---|---|
 | **PDF faltante** | Falta el PDF de una factura. Guárdalo con el mismo nombre que el XML. |
 | **PDF sin XML** | Falta el XML o el nombre está mal escrito. Corrígelo. |
-| **Error** | El XML está dañado. Descárgalo otra vez. |
+| **Error** | El XML o el ZIP está dañado. Descárgalo otra vez. |
 | **Nota de crédito** | Es una devolución: aparece en negativo. Está bien. |
 | **Moneda extranjera** | Está en dólares u otra moneda y no se convirtió a pesos. |
 | **Omitida** | Es un comprobante de pago, no un gasto. Está bien. |

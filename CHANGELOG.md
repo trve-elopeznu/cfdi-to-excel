@@ -2,6 +2,13 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y [SemVer](https://semver.org/lang/es/).
 
+## [1.7.0] - 2026-12-11
+### Añadido
+- **ZIP del SAT:** si en la carpeta de facturas hay un archivo `.zip`, se descomprime solo en esa misma carpeta
+  y sus facturas se procesan. Ya no hace falta guardar las facturas una por una.
+  Volver a procesar no duplica ni sobrescribe nada. Un ZIP dañado aparece en la hoja Advertencias.
+  El ZIP del SAT no trae PDF, así que para esas facturas no se avisa "PDF faltante".
+
 ## [1.6.1] - 2026-12-11
 ### Corregido
 - La instalación usa la dirección `https://` del repositorio (público): ya no pide cuenta de GitHub ni llave SSH.
