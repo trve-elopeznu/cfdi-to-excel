@@ -1,3 +1,4 @@
+from pathlib import Path
 import unicodedata
 from datetime import datetime
 from decimal import Decimal
@@ -207,3 +208,15 @@ def test_cancelar_pregunta(entorno):
     def ctrl_c(_p):
         raise KeyboardInterrupt
     assert m.main(["--config", str(entorno["config"]), "--preguntar-carpeta"], entrada=ctrl_c) == 130
+
+
+def test_zip_del_sat_de_punta_a_punta(entorno):
+    import zipfile
+    with zipfile.ZipFile(entorno["carpeta"] / "SAT.zip", "w") as zf:
+        for nombre in ("cfdi40_ingreso.xml", "cfdi33_emitida_retenciones.xml"):
+            zf.write(Path(__file__).parent / "fixtures" / nombre, nombre)
+    (entorno["carpeta"] / "roto.zip").write_bytes(b"x")
+    r = ejecutar(cargar_config(entorno["config"]))
+    assert (r.nuevas, r.errores) == (2, 1)
+    assert entorno["excel"].exists() and entorno["excel_dic"].exists()
+    assert ejecutar(cargar_config(entorno["config"])).nuevas == 0  # segunda vez: nada nuevo

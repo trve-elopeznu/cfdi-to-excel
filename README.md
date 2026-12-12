@@ -30,6 +30,7 @@ verificar que **ningún** Excel esté abierto → insertar filas nuevas → adve
 | Excel | **Uno por mes** según la fecha de emisión: `Registro de gastos 2026-11 NOV.xlsx` (`nombre_excel`). Si en una corrida hay facturas de 2 meses se crean/actualizan 2 libros. |
 | Apertura | Al terminar se abren **a la vez** todos los Excel creados o modificados Si no hubo cambios no se abre ninguno. |
 | Hoja | Abreviatura del mes (`NOV`). |
+| ZIP | Cada `.zip` de la carpeta se descomprime **en la misma carpeta** (solo `.xml`/`.pdf`, sin rutas internas, sin sobrescribir) antes de procesar. ZIP dañado → Advertencias. |
 | Concepto | Nombre del XML sin extensión y sin el sufijo ` XML` (`Diurex Emplaye NOV XML.xml` → `Diurex Emplaye NOV`). |
 | Contraparte | RFC propio = Emisor → Receptor; = Receptor → Emisor; ninguno → Emisor + advertencia. |
 | IVA | Suma de `Impuestos/Traslados/Traslado[@Impuesto="002"]/@Importe` **a nivel comprobante**. Exento/sin impuestos = 0. IEPS y retenciones no cuentan. |

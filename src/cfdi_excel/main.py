@@ -103,9 +103,16 @@ def ejecutar(cfg: Config) -> Resumen:
     escaneo = escanear(cfg.carpeta_facturas)
     resumen.encontradas = len(escaneo.pares)
     log.info("Carpeta de facturas: %s", cfg.carpeta_facturas)
+    if escaneo.extraidos:
+        log.info("Se descomprimieron %d archivo(s) de los ZIP de la carpeta.", escaneo.extraidos)
     log.info("Se encontraron %d archivo(s) XML.\n", resumen.encontradas)
 
     avisos: List[Aviso] = [Aviso("Carpeta sin acceso", texto, "", "No se pudo leer esta carpeta") for texto in escaneo.inaccesibles]
+    for zip_path, error in escaneo.zips_con_error:
+        resumen.errores += 1
+        rel = _relativa(zip_path, cfg.carpeta_facturas)
+        log.error("  ✖ ZIP dañado: %s (%s)", rel, error)
+        avisos.append(Aviso("Error", rel, "", "El ZIP está dañado o incompleto: descárgalo de nuevo"))
     for pdf in escaneo.pdfs_sin_xml:
         rel = _relativa(pdf, cfg.carpeta_facturas)
         log.warning("  ⚠ PDF sin XML: %s", rel)
