@@ -85,29 +85,17 @@ Homebrew ya no publica paquetes para Intel, y solo hacía falta para Python.
 xcode-select --install
 
 # 2) Descargar la herramienta
-git clone git@github.com:trve-elopeznu/cfdi-to-excel.git ~/Documents/herramienta-facturas
+git clone https://github.com/trve-elopeznu/cfdi-to-excel.git ~/Documents/herramienta-facturas
 cd ~/Documents/herramienta-facturas
 
 # 3) Python (si falta, de python.org; sirve para Intel y Apple Silicon), entorno, pruebas y configuración guiada
 ./instalar.command
 ```
 
-### Repositorio privado
-
-**Opción A, token (la más simple):**
-1. En GitHub: foto de perfil → *Settings* → *Developer settings* → *Personal access tokens* →
-   *Fine-grained tokens* → *Generate new token*.
-2. *Repository access*: solo `cfdi-to-excel`; *Permissions* → *Contents*: **Read-only**. Fecha de expiración: 1 año.
-3. Copia el token. En el `git clone`, cuando pida *Username* escribe tu usuario y en *Password* pega el token.
-   macOS lo guarda en el Llavero (`osxkeychain`), así `actualizar.command` no lo vuelve a pedir.
-
-**Opción B, llave SSH:**
-```bash
-ssh-keygen -t ed25519 -C "mac-facturas" -f ~/.ssh/id_ed25519 -N ""
-pbcopy < ~/.ssh/id_ed25519.pub     # copia la llave pública
-```
-En GitHub → repositorio → *Settings* → *Deploy keys* → *Add deploy key* (solo lectura), pega y guarda.
-Clona con `git clone git@github.com:trve-elopeznu/cfdi-to-excel.git ~/Documents/herramienta-facturas`.
+### Acceso al repositorio
+El repositorio es **público**: se descarga con la dirección `https://` **sin cuenta de GitHub, token ni llave SSH**.
+Si aparece `Permission denied (publickey)` o `Please make sure you have the correct access rights`, se usó la
+dirección SSH (`git@github.com:…`): vuelve a clonar con la de `https://` de arriba.
 
 ### Permiso de ejecución
 Los `.command` están versionados con `+x`. Si al clonar no abren:

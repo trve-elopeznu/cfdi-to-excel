@@ -2,6 +2,12 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y [SemVer](https://semver.org/lang/es/).
 
+## [1.6.1] - 2026-12-11
+### Corregido
+- La instalación usa la dirección `https://` del repositorio (público): ya no pide cuenta de GitHub ni llave SSH.
+  La 1.6.0 mostraba la dirección SSH y fallaba con "correct access rights".
+- `GUIA_USUARIO.md` incluye los 3 pasos de instalación y qué hacer con ese error.
+
 ## [1.6.0] - 2026-12-11
 ### Cambiado
 - Soporte para Mac **Intel (x86_64)** además de Apple Silicon.

@@ -3,7 +3,15 @@
 La herramienta lee tus facturas (archivos **XML**) y las anota en un Excel, **un Excel por mes**.
 Puedes usarla las veces que quieras: **nunca repite facturas** ni borra lo que escribiste en el Excel.
 
-> La primera vez la instala soporte. Tú solo necesitas los pasos de abajo.
+## Instalar (solo la primera vez)
+Abre **Terminal** (Finder → Aplicaciones → Utilidades → Terminal), copia y pega estas líneas una por una y presiona **Enter**:
+```
+xcode-select --install
+git clone https://github.com/trve-elopeznu/cfdi-to-excel.git ~/Documents/herramienta-facturas
+~/Documents/herramienta-facturas/instalar.command
+```
+- La primera línea abre una ventana: pulsa **Instalar** y espera a que termine antes de seguir.
+- No necesitas cuenta de GitHub. Si te pide contraseña, es la de tu Mac.
 
 ---
 
@@ -56,6 +64,7 @@ y guarda con **Cmd + S**. Presiona **Enter** para cerrar la ventana negra.
 | "El Excel parece estar **ABIERTO**" | Cierra Excel y vuelve a intentar. |
 | "No se puede abrir porque es de un desarrollador no identificado" | Clic derecho sobre el archivo → **Abrir** → **Abrir**. |
 | "macOS no permite a Terminal leer la carpeta" | **Ajustes del Sistema → Privacidad y seguridad → Archivos y carpetas** → activa **Terminal**. |
+| "Permission denied" o "correct access rights" al instalar | Copiaste una dirección que empieza con `git@`. Usa la de arriba, que empieza con `https://`. |
 | "La carpeta de facturas no existe" | Vuelve a ejecutar y **arrastra** la carpeta correcta. |
 | Otro problema | Avisa a soporte (abajo). |
 
