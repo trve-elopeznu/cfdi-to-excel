@@ -19,7 +19,7 @@ git clone https://github.com/trve-elopeznu/cfdi-to-excel.git ~/Documents/herrami
 
 **1. Guarda tus facturas**
 Pon tus facturas en una carpeta del mes, por ejemplo `Facturas NOV`:
-- **Lo más fácil:** deja ahí el **ZIP** que descargas del SAT. No hace falta descomprimirlo, la herramienta lo hace sola.
+- **Lo más fácil:** deja ahí el **ZIP** que descargas del SAT. No hace falta descomprimirlo ni buscar los PDF.
 - O guarda el **XML** y el **PDF** de cada factura con el mismo nombre: `Gasolina 16 NOV.xml` y `Gasolina 16 NOV.pdf`.
 
 **2. Cierra Excel**

@@ -67,7 +67,7 @@ def pedir_carpeta(entrada: Entrada, titulo: str, defecto: str, contar_xml: bool)
                 except CarpetaError as e:
                     print(f"   ⚠ {e}")
                     continue
-                sin_pdf = sum(1 for p in resultado.pares if p.pdf is None)
+                sin_pdf = sum(1 for p in resultado.pares if p.pdf is None and p.xml not in resultado.xml_de_zip)
                 zips = f", {resultado.extraidos} descomprimidos de ZIP" if resultado.extraidos else ""
                 print(f"   ✅ {len(resultado.pares)} XML encontrados ({sin_pdf} sin PDF{zips}).")
             else:

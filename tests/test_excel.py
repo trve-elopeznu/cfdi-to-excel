@@ -220,3 +220,6 @@ def test_zip_del_sat_de_punta_a_punta(entorno):
     assert (r.nuevas, r.errores) == (2, 1)
     assert entorno["excel"].exists() and entorno["excel_dic"].exists()
     assert ejecutar(cargar_config(entorno["config"])).nuevas == 0  # segunda vez: nada nuevo
+    from openpyxl import load_workbook
+    tipos = [f[1] for f in load_workbook(entorno["excel"])["Advertencias"].iter_rows(min_row=2, values_only=True)]
+    assert "PDF faltante" not in tipos  # el ZIP del SAT no trae PDF: no se avisa

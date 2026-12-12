@@ -52,6 +52,7 @@ class ResultadoEscaneo:
     inaccesibles: List[str] = field(default_factory=list)
     extraidos: int = 0
     zips_con_error: List[Tuple[Path, str]] = field(default_factory=list)
+    xml_de_zip: List[Path] = field(default_factory=list)  # el ZIP del SAT no trae PDF: no se avisa que falta
 
 
 MENSAJE_PERMISOS = (
@@ -74,9 +75,13 @@ def _archivos(carpeta: Path, al_fallar: Callable[[OSError], None]) -> Iterator[P
                 yield Path(raiz) / nombre
 
 
-def descomprimir(zip_path: Path) -> int:
-    """Extrae los .xml/.pdf del ZIP junto al ZIP. No sobrescribe. Devuelve cuántos extrajo."""
+def descomprimir(zip_path: Path) -> Tuple[int, List[Path]]:
+    """Extrae los .xml/.pdf del ZIP junto al ZIP sin sobrescribir.
+
+    Devuelve cuántos extrajo y las rutas de todos los XML del ZIP (nuevos o ya extraídos antes).
+    """
     extraidos = 0
+    xmls: List[Path] = []
     with zipfile.ZipFile(zip_path) as zf:
         for info in zf.infolist():
             # ponytail: solo el nombre (sin rutas internas) → evita '../' y deja todo en una carpeta
@@ -85,11 +90,13 @@ def descomprimir(zip_path: Path) -> int:
                     or Path(nombre).suffix.lower() not in (".xml", ".pdf")):
                 continue
             destino = zip_path.parent / nombre
+            if destino.suffix.lower() == ".xml":
+                xmls.append(destino)
             if destino.exists():
                 continue
             destino.write_bytes(zf.read(info))
             extraidos += 1
-    return extraidos
+    return extraidos, xmls
 
 
 def escanear(carpeta: Path) -> ResultadoEscaneo:
@@ -117,7 +124,9 @@ def escanear(carpeta: Path) -> ResultadoEscaneo:
     for ruta in list(_archivos(carpeta, al_fallar)):
         if ruta.suffix.lower() == ".zip":
             try:
-                resultado.extraidos += descomprimir(ruta)
+                extraidos, xmls = descomprimir(ruta)
+                resultado.extraidos += extraidos
+                resultado.xml_de_zip.extend(xmls)
             except (zipfile.BadZipFile, OSError, RuntimeError) as e:
                 resultado.zips_con_error.append((ruta, str(e)))
 

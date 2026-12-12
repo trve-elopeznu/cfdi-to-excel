@@ -138,7 +138,7 @@ def ejecutar(cfg: Config) -> Resumen:
         destino = cfg.ruta_excel(factura.fecha)
         hoja = cfg.nombre_hoja(factura.fecha)
 
-        if par.pdf is None:
+        if par.pdf is None and par.xml not in escaneo.xml_de_zip:
             log.warning("  ⚠ Falta el PDF de %s", rel)
             avisos.append(Aviso("PDF faltante", rel, factura.uuid, "No se encontró el PDF con el mismo nombre", destino))
 
