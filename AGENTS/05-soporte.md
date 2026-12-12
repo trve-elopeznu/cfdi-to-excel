@@ -27,7 +27,7 @@
 | "PDF sin XML" / "PDF faltante" | Nombres distintos (errata) | Renombrar para que coincidan (`Nombre.pdf` ↔ `Nombre.xml` o `Nombre XML.xml`). |
 | `actualizar.command`: "archivos del programa modificados" | Alguien editó código en la Mac | `git diff` para ver qué cambió; `git stash` y actualizar de nuevo. |
 | `actualizar.command`: "historial distinto" | Se reescribió `main` (no debería pasar) | `git fetch && git reset --hard origin/main`, solo si `git status` no muestra trabajo valioso. |
-| "No se encontró Python 3.9" | Homebrew o Python desinstalado o actualizado | `instalar.command` o `brew install python`. `venv/` se recrea solo. |
+| "No se encontró Python 3.9" | Python desinstalado o actualizado | `instalar.command` (instala Python de python.org). `venv/` se recrea solo. |
 | Doble clic no hace nada | Perdió el permiso de ejecución | `chmod +x *.command scripts/*.sh` |
 
 ## Diagnóstico remoto rápido (Terminal en la Mac de la persona usuaria)

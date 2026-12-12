@@ -1,10 +1,11 @@
 #!/bin/bash
-# Primera instalación: Command Line Tools (Git, make), Homebrew, Python, venv y pruebas.
+# Primera instalación: Command Line Tools (Git, make), Python de python.org, venv y pruebas.
 cd "$(dirname "$0")" || exit 1
 source scripts/comun.sh
 
 titulo "Instalación de la herramienta de facturas"
 
+# Funciona en Intel (x86_64) y Apple Silicon (arm64).
 # 1) Command Line Tools de Xcode (incluyen git y make)
 if ! xcode-select -p >/dev/null 2>&1; then
   echo "Se necesitan las 'Herramientas de línea de comandos' de Apple."
@@ -16,31 +17,20 @@ if ! xcode-select -p >/dev/null 2>&1; then
 fi
 echo "✅ Herramientas de línea de comandos (git, make)"
 
-# 2) Python 3.9+ (Homebrew o python.org; no el de Apple)
+# 2) Python 3.9+: instalador oficial de python.org (universal2: Intel x86_64 y Apple Silicon).
+# ponytail: sin Homebrew; ya no publica paquetes para Intel y solo hacía falta para Python.
+PY_VERSION="3.13.17"
 if ! PY="$(buscar_python estricto)"; then
-  BREW=""
-  for b in /opt/homebrew/bin/brew /usr/local/bin/brew; do
-    [ -x "$b" ] && BREW="$b" && break
-  done
-  if [ -z "$BREW" ]; then
-    echo
-    echo "Falta Homebrew (instalador de programas). Se instalará ahora;"
-    echo "te pedirá la contraseña de tu Mac (al escribirla no se ve nada, es normal)."
-    read -r -p "¿Continuar? (s/n): " r
-    [ "$r" = "s" ] || [ "$r" = "S" ] || { echo "Instalación cancelada."; pausar; exit 1; }
-    /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)" || {
-      echo "❌ No se pudo instalar Homebrew. Revisa tu conexión a internet."; pausar; exit 1; }
-    for b in /opt/homebrew/bin/brew /usr/local/bin/brew; do
-      [ -x "$b" ] && BREW="$b" && break
-    done
-  fi
-  if [ "$BREW" = "/opt/homebrew/bin/brew" ] && ! grep -qs 'brew shellenv' "$HOME/.zprofile"; then
-    echo 'eval "$(/opt/homebrew/bin/brew shellenv)"' >> "$HOME/.zprofile"
-    echo "✅ Homebrew añadido al PATH (~/.zprofile)"
-  fi
-  eval "$("$BREW" shellenv)"
-  echo "Instalando Python con Homebrew..."
-  "$BREW" install python || { echo "❌ No se pudo instalar Python."; pausar; exit 1; }
+  echo
+  echo "Falta Python. Se descargará e instalará Python $PY_VERSION de python.org ($(uname -m))."
+  echo "Te pedirá la contraseña de tu Mac (al escribirla no se ve nada, es normal)."
+  read -r -p "¿Continuar? (s/n): " r
+  [ "$r" = "s" ] || [ "$r" = "S" ] || { echo "Instalación cancelada."; pausar; exit 1; }
+  pkg="$(mktemp -d)/python.pkg"
+  curl -fL --progress-bar -o "$pkg" "https://www.python.org/ftp/python/$PY_VERSION/python-$PY_VERSION-macos11.pkg" || {
+    echo "❌ No se pudo descargar Python. Revisa tu conexión a internet."; pausar; exit 1; }
+  sudo installer -pkg "$pkg" -target / || { echo "❌ No se pudo instalar Python."; pausar; exit 1; }
+  rm -f "$pkg"
   PY="$(buscar_python estricto)" || { echo "❌ Python sigue sin encontrarse."; pausar; exit 1; }
 fi
 echo "✅ Python: $PY ($("$PY" --version 2>&1))"
