@@ -2,6 +2,13 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y [SemVer](https://semver.org/lang/es/).
 
+## [1.6.0] - 2026-12-11
+### Cambiado
+- Soporte para Mac **Intel (x86_64)** además de Apple Silicon.
+- `instalar.command` ya no usa Homebrew: si falta Python, instala Python 3.13 oficial de python.org
+  (funciona en Intel y Apple Silicon). Las instalaciones existentes siguen funcionando igual.
+- Pruebas de GitHub también en una Mac Intel.
+
 ## [1.5.0] - 2026-12-09
 ### Cambiado
 - Código y documentación simplificados (sin cambios en el uso diario).

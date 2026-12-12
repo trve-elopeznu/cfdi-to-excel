@@ -6,14 +6,6 @@ export PYTHONUTF8=1
 export PYTHONIOENCODING=utf-8
 export LC_CTYPE="${LC_CTYPE:-UTF-8}"
 
-# Finder no carga ~/.zprofile: añadimos las rutas de Homebrew a mano.
-for _d in /opt/homebrew/bin /usr/local/bin; do
-  if [ -d "$_d" ]; then
-    case ":$PATH:" in *":$_d:"*) ;; *) PATH="$_d:$PATH" ;; esac
-  fi
-done
-export PATH
-
 VENV_DIR="venv"
 VENV_PY="$VENV_DIR/bin/python"
 
@@ -33,7 +25,8 @@ python_ok() {
   "$1" -c 'import sys; sys.exit(0 if sys.version_info >= (3, 9) else 1)' >/dev/null 2>&1
 }
 
-# Busca Python 3.9+ priorizando Homebrew y python.org.
+# Busca Python 3.9+ (python.org o Homebrew, Intel o Apple Silicon) por ruta absoluta:
+# Finder no carga ~/.zprofile, así que no se depende del PATH.
 # Con "estricto" no acepta el Python de Apple (/usr/bin/python3).
 buscar_python() {
   local modo="$1" c
@@ -59,7 +52,7 @@ preparar_entorno() {
   if [ ! -x "$VENV_PY" ] || ! python_ok "$VENV_PY"; then
     if ! py="$(buscar_python)"; then
       echo "❌ No se encontró Python 3.9 o superior."
-      echo "   Ejecuta primero instalar.command (instala Python con Homebrew)."
+      echo "   Ejecuta primero instalar.command (instala Python de python.org)."
       return 1
     fi
     echo "Creando entorno virtual con $py ..."

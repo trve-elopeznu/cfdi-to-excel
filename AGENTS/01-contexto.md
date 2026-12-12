@@ -45,7 +45,9 @@ Todo mensaje que vea la persona usuaria debe estar **en español, en lenguaje si
    (ver `archivo_excel` → `carpeta_excel`/`nombre_excel`).
 8. **Python 3.9** como mínimo: `from __future__ import annotations`, sin `match`, sin `X | Y` en tiempo de ejecución,
    sin `str.removeprefix` en rutas críticas.
-9. **macOS primero.** Rutas con espacios, acentos (NFD/NFC) y `~`. Usa `pathlib`. Los scripts `.command` empiezan con
+9. **macOS, Intel (x86_64) y Apple Silicon (arm64).** Sin Homebrew (no tiene paquetes para Intel); Python sale de
+   python.org (universal2) o de Apple (3.9). Nada de binarios o dependencias solo de una arquitectura.
+   **macOS primero.** Rutas con espacios, acentos (NFD/NFC) y `~`. Usa `pathlib`. Los scripts `.command` empiezan con
    `cd "$(dirname "$0")"`, terminan con `pausar` y deben quedar **ejecutables en Git** (`100755`).
 10. **Dependencias mínimas y fijadas** en `requirements.txt` (`==`). Las de pruebas van en `requirements-dev.txt`.
 11. **`main` solo avanza.** Nada de `git push --force` ni reescribir historial en `main`: rompería `actualizar.command` (`--ff-only`).

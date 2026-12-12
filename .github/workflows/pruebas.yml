@@ -8,16 +8,21 @@ on:
 
 jobs:
   pruebas:
-    name: macOS (${{ matrix.nombre }})
-    runs-on: macos-latest
+    name: ${{ matrix.nombre }}
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
         include:
-          - nombre: Python de Apple 3.9 (mínimo)
+          - nombre: Apple Silicon, Python de Apple 3.9 (mínimo)
+            os: macos-latest
             python: /usr/bin/python3
-          - nombre: Python de Homebrew
-            python: /opt/homebrew/bin/python3
+          - nombre: Apple Silicon, Python reciente
+            os: macos-latest
+            python: python3
+          - nombre: Intel x86_64, Python de Apple 3.9
+            os: macos-15-intel
+            python: /usr/bin/python3
     steps:
       # ponytail: actions/checkout no soporta repos SHA-256; git clone detecta el formato solo.
       - name: Clonar
@@ -27,8 +32,9 @@ jobs:
           git checkout -q FETCH_HEAD
       - name: make test
         run: |
-          "${{ matrix.python }}" --version
-          make test PYTHON="${{ matrix.python }}"
+          uname -m
+          "$(command -v ${{ matrix.python }})" --version
+          make test PYTHON="$(command -v ${{ matrix.python }})"
       - name: VERSION, CHANGELOG y permisos
-        if: github.event_name == 'pull_request' && matrix.python == '/usr/bin/python3'
+        if: github.event_name == 'pull_request' && matrix.os == 'macos-latest' && matrix.python == '/usr/bin/python3'
         run: scripts/verificar_version.sh origin/${{ github.base_ref }}

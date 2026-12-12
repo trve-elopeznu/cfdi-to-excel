@@ -60,7 +60,7 @@ make verificar    # pruebas + comprobaciones de versión para el PR
 make limpiar
 ```
 
-`scripts/comun.sh` contiene la lógica común (búsqueda de Python 3.9+ priorizando Homebrew/python.org,
+`scripts/comun.sh` contiene la lógica común (búsqueda de Python 3.9+ de python.org o Homebrew por ruta absoluta,
 creación del venv, reinstalación de dependencias solo si cambia el hash de los requirements).
 
 Las pruebas (`tests/`) usan XML anonimizados en `tests/fixtures/`: 4.0, 3.3 con retenciones, egreso,
@@ -77,28 +77,19 @@ El CI (`.github/workflows/pruebas.yml`) corre `make test` (macOS y Python 3.9) y
 
 ## Instalación en la Mac remota (copiar y pegar en Terminal)
 
+Funciona igual en **Intel (x86_64)** y **Apple Silicon (arm64)**, macOS 12 o superior. No usa Homebrew:
+Homebrew ya no publica paquetes para Intel, y solo hacía falta para Python.
+
 ```bash
 # 1) Herramientas de Apple (incluyen git y make). Acepta la ventana y espera a que termine.
 xcode-select --install
 
-# 2) Homebrew (pedirá la contraseña de la Mac)
-/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-# Solo Apple Silicon (M1/M2/M3/M4):
-if [ "$(uname -m)" = "arm64" ]; then
-  echo 'eval "$(/opt/homebrew/bin/brew shellenv)"' >> ~/.zprofile
-  eval "$(/opt/homebrew/bin/brew shellenv)"
-fi
-
-# 3) Python
-brew install python
-
-# 4) Descargar la herramienta
-git clone https://github.com/trve-elopeznu/cfdi-to-excel.git ~/Documents/herramienta-facturas
+# 2) Descargar la herramienta
+git clone git@github.com:trve-elopeznu/cfdi-to-excel.git ~/Documents/herramienta-facturas
 cd ~/Documents/herramienta-facturas
 
-# 5) Instalar entorno, pruebas y configuración guiada
-#    (pregunta la carpeta de facturas, el RFC y dónde guardar el Excel)
-./instalar.command          # o bien: make setup
+# 3) Python (si falta, de python.org; sirve para Intel y Apple Silicon), entorno, pruebas y configuración guiada
+./instalar.command
 ```
 
 ### Repositorio privado
