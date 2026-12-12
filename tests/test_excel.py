@@ -217,7 +217,7 @@ def test_zip_del_sat_de_punta_a_punta(entorno):
             zf.write(Path(__file__).parent / "fixtures" / nombre, nombre)
     (entorno["carpeta"] / "roto.zip").write_bytes(b"x")
     r = ejecutar(cargar_config(entorno["config"]))
-    assert (r.nuevas, r.errores) == (2, 1)
+    assert (r.encontradas, r.nuevas, r.ya_registradas, r.errores) == (2, 2, 0, 1)
     assert entorno["excel"].exists() and entorno["excel_dic"].exists()
     assert ejecutar(cargar_config(entorno["config"])).nuevas == 0  # segunda vez: nada nuevo
     from openpyxl import load_workbook

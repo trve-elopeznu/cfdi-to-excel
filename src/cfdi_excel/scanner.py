@@ -124,9 +124,9 @@ def escanear(carpeta: Path) -> ResultadoEscaneo:
     for ruta in list(_archivos(carpeta, al_fallar)):
         if ruta.suffix.lower() == ".zip":
             try:
-                extraidos, xmls = descomprimir(ruta)
+                extraidos, del_zip = descomprimir(ruta)
                 resultado.extraidos += extraidos
-                resultado.xml_de_zip.extend(xmls)
+                resultado.xml_de_zip.extend(del_zip)
             except (zipfile.BadZipFile, OSError, RuntimeError) as e:
                 resultado.zips_con_error.append((ruta, str(e)))
 

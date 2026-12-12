@@ -75,6 +75,7 @@ def test_zip_se_descomprime_en_su_carpeta(tmp_path, fixtures):
     })
     r = escanear(tmp_path)
     assert r.extraidos == 3
+    assert len(r.pares) == len({p.xml for p in r.pares}) == 2  # cada XML una sola vez
     assert sorted(p.name for p in tmp_path.iterdir()) == ["Descarga SAT.ZIP", "Gas NOV.pdf", "Gas NOV.xml", "fuera.xml"]
     assert {p.xml.name: p.pdf is not None for p in r.pares} == {"Gas NOV.xml": True, "fuera.xml": False}
 
